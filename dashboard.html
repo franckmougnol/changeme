@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord — ChangeMe</title>
+<style>
+:root{--bg:#ffffff;--fg:#14141a;--mut:#5f6070;--line:#e6e6ee;--soft:#f6f6fb;--acc:#7c5cff;--acc2:#a78bfa}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--fg);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+/* Effet light subtil */
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);pointer-events:none}
+body::before{width:500px;height:500px;top:-180px;left:50%;margin-left:-460px;background:radial-gradient(circle,rgba(124,92,255,.26),transparent 70%)}
+body::after{width:460px;height:460px;bottom:-150px;left:50%;margin-left:40px;background:radial-gradient(circle,rgba(251,191,36,.2),rgba(244,114,182,.14) 45%,transparent 70%)}
+
+/* Topbar */
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 5vw;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:1.15rem;letter-spacing:-.02em;flex:none}
+.logo span{color:var(--acc2)}
+.mark{width:32px;height:32px;flex:none;filter:drop-shadow(0 4px 10px rgba(124,92,255,.32))}
+
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:7px 15px;border-radius:999px;font:inherit;font-size:.86rem;font-weight:600;color:var(--mut);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.2s;white-space:nowrap}
+.tabs button.on{background:#ffffff;color:var(--fg);box-shadow:0 2px 8px rgba(20,20,40,.08)}
+.badge{font-size:.72rem;padding:1px 7px;border-radius:999px;background:#ece8ff;color:#5b3df0;font-weight:700}
+
+.right{display:flex;align-items:center;gap:10px;flex:none}
+
+/* Bouton crédits avec icône de recharge (+) */
+.credits{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:999px;background:#f3f0ff;border:1px solid #dfd7ff;color:#5134d8;font:inherit;font-size:.84rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:.2s}
+.credits:hover{background:#eae4ff;border-color:#c8b8ff;transform:translateY(-1px)}
+.credits .plus{width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;display:inline-grid;place-items:center;font-size:.95rem;font-weight:700;line-height:1;box-shadow:0 2px 6px rgba(124,92,255,.35)}
+
+.lang{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:#ffffff}
+.lang button{background:none;border:0;padding:4px 7px;border-radius:999px;cursor:pointer;display:flex;opacity:.55;transition:.2s}
+.lang button:hover{opacity:.9}
+.lang button svg{width:20px;height:14px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.lang button.on{background:#ece9ff;opacity:1}
+
+/* Photo de profil + menu déroulant */
+.pmenu-wrap{position:relative;flex:none}
+.pbtn{width:36px;height:36px;padding:0;border-radius:50%;border:2px solid #dfd7ff;background:#f3f0ff;cursor:pointer;overflow:hidden;display:block;box-shadow:0 4px 12px rgba(124,92,255,.22);transition:.2s}
+.pbtn:hover,.pbtn[aria-expanded="true"]{border-color:var(--acc);transform:scale(1.04)}
+.pbtn img{width:100%;height:100%;object-fit:cover;display:block}
+.pdrop{display:none;position:absolute;top:calc(100% + 10px);right:0;width:215px;background:#ffffff;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 18px 40px rgba(20,20,40,.14);z-index:40}
+.pdrop.open{display:block}
+.pdrop-head{display:flex;align-items:center;gap:10px;padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.pdrop-head img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}
+.pdrop-head .pname{font-size:.86rem;font-weight:700;color:var(--fg);line-height:1.2}
+.pdrop-head .psub{font-size:.74rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.pdrop button{width:100%;display:flex;align-items:center;gap:9px;border:0;background:none;padding:9px 10px;border-radius:10px;font:inherit;font-size:.87rem;font-weight:600;color:var(--fg);cursor:pointer;text-align:left;transition:.15s}
+.pdrop button:hover{background:var(--soft);color:var(--acc)}
+.pdrop button.logout{color:#dc2626}
+.pdrop button.logout:hover{background:#fef2f2;color:#b91c1c}
+.pdrop svg{width:16px;height:16px;flex:none}
+
+/* Main container */
+main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;display:flex;flex-direction:column;gap:22px}
+
+.greet{text-align:center;display:flex;flex-direction:column;align-items:center}
+.greet h1{font-size:clamp(1.65rem,4.5vw,2.25rem);letter-spacing:-.035em;line-height:1.18;margin-bottom:6px}
+.greet h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
+.greet p{color:var(--mut);font-size:clamp(.94rem,2vw,1.04rem);margin-bottom:18px}
+
+/* Switcher 2 modes : Change de personnage / Change les objets */
+.mode-switch{display:inline-flex;gap:5px;padding:5px;border-radius:16px;background:var(--soft);border:1px solid var(--line);box-shadow:0 4px 16px rgba(20,20,40,.05);max-width:100%}
+.mode-switch button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;padding:10px 18px;border-radius:12px;font:inherit;font-size:.9rem;font-weight:600;color:var(--mut);cursor:pointer;transition:.2s;white-space:nowrap}
+.mode-switch button svg{width:17px;height:17px;flex:none}
+.mode-switch button.on{background:var(--acc);color:#ffffff;box-shadow:0 6px 18px rgba(124,92,255,.32)}
+.mode-switch button:not(.on):hover{color:var(--fg);background:rgba(255,255,255,.7)}
+
+/* Studio card */
+.studio{background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 20px 50px rgba(20,20,40,.07);display:flex;flex-direction:column;gap:18px}
+
+.dropzone{position:relative;border:1.8px dashed #d5d5e6;border-radius:20px;background:var(--soft);padding:28px 20px;text-align:center;cursor:pointer;transition:.2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:185px}
+.dropzone:hover,.dropzone.drag{border-color:var(--acc);background:#f4f1ff}
+.dropzone input[type=file]{display:none}
+.dropzone h3{font-size:1.02rem;font-weight:700;letter-spacing:-.015em;color:var(--fg)}
+.dropzone .hint{font-size:.85rem;color:var(--mut)}
+
+.ico-circle{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#ffffff,#ece9ff);border:1px solid #dfd9ff;display:grid;place-items:center;color:var(--acc);box-shadow:0 8px 20px rgba(124,92,255,.15);margin-bottom:2px}
+.ico-circle svg{width:24px;height:24px}
+
+.ico-stack{display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.ico-stack span{width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#ffffff,#f0edff);border:1.5px solid #dfd9ff;display:grid;place-items:center;color:var(--acc);box-shadow:0 6px 16px rgba(124,92,255,.14);margin-left:-11px;transition:.2s}
+.ico-stack span:first-child{margin-left:0}
+.ico-stack span.hi{z-index:2;transform:scale(1.1);background:linear-gradient(145deg,#ffffff,#e4dcff);border-color:var(--acc)}
+.ico-stack svg{width:20px;height:20px}
+
+.pill-btn{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:#ffffff;color:var(--fg);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;transition:.2s;box-shadow:0 2px 8px rgba(20,20,40,.05)}
+.pill-btn:hover{border-color:var(--acc);color:var(--acc)}
+.pill-btn svg{width:15px;height:15px}
+
+.sec-label{font-size:.92rem;font-weight:700;color:var(--fg);margin-bottom:-8px;padding-left:2px;display:flex;align-items:center;justify-content:space-between}
+.sec-label span:last-child{font-size:.8rem;font-weight:500;color:var(--mut)}
+
+.vprev{display:none;width:100%;flex-direction:column;align-items:center;gap:10px}
+.vprev.show{display:flex}
+.vprev-box{position:relative;width:min(100%,190px);border-radius:14px;overflow:hidden;background:#14141a;box-shadow:0 10px 26px rgba(20,20,40,.16)}
+.vprev-box video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
+.rm{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(20,20,26,.72);color:#fff;font-size:1.05rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+.rm:hover{background:#ef4444}
+.vmeta{font-size:.82rem;color:var(--mut);font-weight:500}
+
+.iprev{display:none;width:100%;flex-wrap:wrap;gap:10px;justify-content:center}
+.iprev.show{display:flex}
+.ithumb{position:relative;width:78px;height:78px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.ithumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ithumb .rm{top:4px;right:4px;width:22px;height:22px;font-size:.85rem}
+.iadd{width:78px;height:78px;border-radius:12px;border:1.5px dashed #c8c8dc;background:#fff;color:var(--acc);font-size:1.5rem;cursor:pointer;display:grid;place-items:center;transition:.2s}
+.iadd:hover{border-color:var(--acc);background:#f4f1ff}
+
+.presets{display:none;width:100%;gap:10px;overflow-x:auto;padding:4px 2px;scrollbar-width:none}
+.presets.show{display:flex}
+.presets::-webkit-scrollbar{display:none}
+.preset{flex:none;width:82px;border:2px solid transparent;border-radius:12px;overflow:hidden;cursor:pointer;background:#14141a;padding:0;transition:.2s}
+.preset:hover,.preset.sel{border-color:var(--acc);transform:translateY(-2px)}
+.preset video{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;pointer-events:none}
+
+.opts{display:none;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px;flex-direction:column;gap:12px}
+.opts.show{display:flex}
+.opt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.opt-row label{font-size:.84rem;font-weight:600;color:var(--fg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#ffffff;color:var(--mut);font:inherit;font-size:.8rem;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer;transition:.15s}
+.chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.cost-bar{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--line);font-size:.84rem;color:var(--mut)}
+.cost-bar strong{color:var(--acc);font-size:.92rem}
+
+.gen-row{display:flex;align-items:center;gap:10px;margin-top:2px}
+.gen-btn{flex:1;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#cfc2ff,#dcd3ff);color:#4f35b8;font:inherit;font-size:1.02rem;font-weight:700;cursor:pointer;transition:.25s}
+.gen-btn.ready{background:linear-gradient(135deg,#7c5cff,#9d6bff);color:#ffffff;box-shadow:0 10px 28px rgba(124,92,255,.42)}
+.gen-btn.ready:hover{transform:translateY(-1px);box-shadow:0 14px 32px rgba(124,92,255,.52)}
+.gen-btn svg{width:19px;height:19px}
+.cfg-btn{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer;display:grid;place-items:center;transition:.2s}
+.cfg-btn:hover,.cfg-btn.on{border-color:var(--acc);color:var(--acc);background:#f3f0ff}
+.cfg-btn svg{width:20px;height:20px}
+
+.toast{display:none;padding:11px 14px;border-radius:12px;font-size:.86rem;text-align:center;font-weight:500}
+.toast.show{display:block}
+.toast.ok{background:#f1effd;color:#4c35b8;border:1px solid #d9d0ff}
+.toast.err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+
+/* Section Mes créations */
+#creations{display:flex;flex-direction:column;gap:16px;padding-top:10px;scroll-margin-top:80px}
+.cr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cr-head h2{font-size:1.35rem;letter-spacing:-.025em}
+.filters{display:inline-flex;gap:6px}
+.filters button{border:1px solid var(--line);background:#ffffff;color:var(--mut);font:inherit;font-size:.8rem;font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer;transition:.15s}
+.filters button.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+
+.cr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:16px}
+.cr-card{background:#ffffff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(20,20,40,.06);display:flex;flex-direction:column}
+.cr-media{position:relative;aspect-ratio:9/16;background:#14141a;overflow:hidden}
+.cr-media video{width:100%;height:100%;object-fit:cover;display:block}
+.cr-status{position:absolute;top:10px;left:10px;padding:4px 9px;border-radius:999px;font-size:.72rem;font-weight:700;backdrop-filter:blur(8px)}
+.cr-status.done{background:rgba(16,185,129,.88);color:#fff}
+.cr-status.proc{background:rgba(124,92,255,.92);color:#fff}
+.cr-res{position:absolute;top:10px;right:10px;padding:3px 7px;border-radius:7px;background:rgba(20,20,26,.7);color:#fff;font-size:.7rem;font-weight:700}
+.cr-body{padding:11px 12px;display:flex;flex-direction:column;gap:8px}
+.cr-title{font-size:.86rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-meta{font-size:.76rem;color:var(--mut)}
+.cr-acts{display:flex;gap:6px}
+.cr-acts a,.cr-acts button{flex:1;border:1px solid var(--line);background:var(--soft);color:var(--fg);font:inherit;font-size:.76rem;font-weight:600;padding:6px 8px;border-radius:9px;cursor:pointer;text-align:center;transition:.15s}
+.cr-acts a:hover,.cr-acts button:hover{border-color:var(--acc);color:var(--acc);background:#f4f1ff}
+.cr-acts button.del:hover{border-color:#ef4444;color:#ef4444;background:#fef2f2}
+.empty{text-align:center;padding:36px 20px;border:1.5px dashed var(--line);border-radius:18px;color:var(--mut);font-size:.9rem}
+
+/* Modales (Recharge crédits & Profil) */
+.modal-bg{display:none;position:fixed;inset:0;z-index:60;background:rgba(20,20,30,.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{width:100%;max-width:420px;background:#ffffff;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 24px 60px rgba(20,20,40,.22);position:relative}
+.modal-x{position:absolute;top:14px;right:16px;border:0;background:var(--soft);width:32px;height:32px;border-radius:50%;font-size:1.2rem;color:var(--mut);cursor:pointer;display:grid;place-items:center}
+.modal-x:hover{color:var(--fg);background:#ececf5}
+.modal h3{font-size:1.22rem;margin-bottom:4px;letter-spacing:-.02em}
+.modal .msub{font-size:.86rem;color:var(--mut);margin-bottom:16px}
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pack{border:1.5px solid var(--line);border-radius:14px;padding:14px 12px;background:#fff;text-align:left;cursor:pointer;transition:.2s;font:inherit}
+.pack:hover{border-color:var(--acc);background:#f7f5ff;transform:translateY(-1px)}
+.pack .ptag{font-size:.7rem;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.pack .pcred{font-size:1.05rem;font-weight:800;color:var(--fg);margin:2px 0}
+.pack .pprice{font-size:.84rem;font-weight:600;color:var(--mut)}
+.pay-note{font-size:.78rem;color:var(--mut);text-align:center;margin-bottom:10px}
+.pay-logos{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.pay-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:10px;border:1px solid var(--line);background:#f9f9fc;font-size:.78rem;font-weight:700;color:var(--fg)}
+.pay-badge svg{width:28px;height:20px;border-radius:4px;flex:none;display:block}
+
+.prof-row{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.prof-row img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #dfd7ff}
+.prof-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.prof-field label{font-size:.82rem;font-weight:600;color:var(--mut)}
+.prof-field input{padding:10px 12px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:.92rem;outline:none}
+.prof-field input:focus{border-color:var(--acc)}
+.save-btn{width:100%;padding:11px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.save-btn:hover{background:#6a49f0}
+
+@media(max-width:640px){
+  header{padding:10px 4vw;gap:8px}
+  .logo b{display:none}
+  .mark{width:30px;height:30px}
+  .tabs{display:none}
+  .right{gap:8px}
+  .credits{padding:5px 6px 5px 10px;font-size:.8rem;gap:5px}
+  .credits .clbl{display:none}
+  .credits .plus{width:20px;height:20px;font-size:.88rem}
+  .lang{padding:2px}
+  .lang button{padding:3px 5px}
+  .lang button svg{width:18px;height:12px}
+  .pbtn{width:34px;height:34px}
+  main{padding:20px 4vw 50px;gap:18px}
+  .mode-switch{width:100%}
+  .mode-switch button{flex:1;padding:9px 10px;font-size:.8rem;gap:5px}
+  .studio{padding:16px;border-radius:20px}
+  .dropzone{padding:22px 14px;min-height:160px}
+  .cr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .cr-acts{flex-direction:column;gap:5px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="logo" aria-label="ChangeMe">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M13 10.5v11l9-5.5z" fill="#fff"/><path d="M7.5 14a9 9 0 0 1 15.5-4.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M23.5 5.8v4.4h-4.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.5 18a9 9 0 0 1-15.5 4.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 26.2v-4.4h4.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>Change<span>Me</span></b>
+  </a>
+
+  <nav class="tabs" aria-label="Navigation">
+    <button type="button" class="on" id="tabStudio" data-i="tabStudio">Studio</button>
+    <button type="button" id="tabCreations"><span data-i="tabCreations">Mes créations</span><span class="badge" id="crCount">2</span></button>
+  </nav>
+
+  <div class="right">
+    <button type="button" class="credits" id="rechargeBtn" aria-label="Recharger des crédits" title="Recharger des crédits">
+      ⚡ <b id="creditVal">0</b> <span class="clbl" data-i="credits">crédit</span><span class="plus" aria-hidden="true">+</span>
+    </button>
+
+    <div class="lang" role="group" aria-label="Langue">
+      <button data-lang="fr" class="on" aria-label="Français" title="Français"><svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg></button>
+      <button data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 60 30"><clipPath id="u"><path d="M0 0h60v30H0z"/></clipPath><g clip-path="url(#u)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg></button>
+    </div>
+
+    <div class="pmenu-wrap">
+      <button type="button" class="pbtn" id="profileBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Menu profil">
+        <img id="profileImg" src="avatars/2.jpg" alt="Photo de profil">
+      </button>
+      <div class="pdrop" id="profileMenu" role="menu">
+        <div class="pdrop-head">
+          <img id="dropImg" src="avatars/2.jpg" alt="">
+          <div>
+            <div class="pname" id="dropName">Créateur</div>
+            <div class="psub" id="dropSub">ChangeMe</div>
+          </div>
+        </div>
+        <button type="button" role="menuitem" id="menuProfile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span data-i="mProfile">Profil</span>
+        </button>
+        <button type="button" role="menuitem" id="menuCreations">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+          <span data-i="mCreations">Mes créations</span>
+        </button>
+        <button type="button" role="menuitem" class="logout" id="menuLogout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          <span data-i="mLogout">Déconnexion</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="greet" id="studioTop">
+    <h1><span data-i="hello">Bonjour</span>, <em id="userName">créateur</em></h1>
+    <p data-i="sub">Remplace ce que tu veux dans une vidéo</p>
+
+    <!-- Bascule 2 sections : Change de personnage / Change les objets -->
+    <div class="mode-switch" role="tablist" aria-label="Mode de remplacement">
+      <button type="button" role="tab" aria-selected="true" class="on" id="modeChar" data-mode="character">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a5 5 0 0 1 5 5c0 1.6-.7 3-1.8 4 .5.8.8 1.7.8 2.8V16h-2v4H10v-4H8v-2.2c0-1.1.3-2 .8-2.8A5.2 5.2 0 0 1 7 7a5 5 0 0 1 5-5z"/></svg>
+        <span data-i="modeChar">Change de personnage</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" id="modeObj" data-mode="objects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg>
+        <span data-i="modeObj">Change les objets</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Studio -->
+  <section class="studio" aria-label="Studio de création">
+    <div class="dropzone" id="videoZone">
+      <input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/webm">
+      <div id="vEmpty" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div class="ico-circle" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 8v8H5V8h10m1-2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4V7a1 1 0 0 0-1-1z"/></svg>
+        </div>
+        <h3 data-i="vTitle">Importer une vidéo de référence</h3>
+        <div class="hint" data-i="vHint">Durée de la vidéo : 4 à 30 secondes (MP4, MOV, WebM)</div>
+      </div>
+
+      <div class="vprev" id="vPrev">
+        <div class="vprev-box">
+          <video id="vPlayer" muted loop playsinline autoplay></video>
+          <button type="button" class="rm" id="vRemove" aria-label="Retirer la vidéo">×</button>
+        </div>
+        <div class="vmeta" id="vMeta"></div>
+      </div>
+    </div>
+
+    <div class="sec-label">
+      <span data-i="attach">Pièces jointes</span>
+      <span id="imgCountLabel">0 / 8</span>
+    </div>
+
+    <div class="dropzone" id="imgZone">
+      <input type="file" id="imgInput" accept="image/jpeg,image/png,image/webp" multiple>
+      <div id="iEmpty" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div class="ico-stack" aria-hidden="true">
+          <span id="icoPerson" class="hi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 1 5 5c0 1.6-.7 3-1.8 4 .5.8.8 1.7.8 2.8V16h-2v4H10v-4H8v-2.2c0-1.1.3-2 .8-2.8A5.2 5.2 0 0 1 7 7a5 5 0 0 1 5-5z"/></svg></span>
+          <span id="icoCloth"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.2 3 21 6.5 18.5 11l-2.5-1.4V21H8V9.6L5.5 11 3 6.5 7.8 3h2.3a2 2 0 0 0 3.8 0h2.3z"/></svg></span>
+          <span id="icoObj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg></span>
+        </div>
+        <h3 id="imgTitle">Ajoute la photo du personnage à intégrer</h3>
+        <div class="hint" id="imgHint">Portrait clair ou photo en pied • Jusqu'à 8 images (JPG, PNG, WebP)</div>
+      </div>
+      <div class="iprev" id="iPrev"></div>
+    </div>
+
+    <div class="opts" id="optsPanel">
+      <div class="opt-row">
+        <label data-i="optRes">Qualité</label>
+        <div class="chips" id="resChips">
+          <button type="button" data-res="480p" data-m="1">480p</button>
+          <button type="button" class="on" data-res="720p" data-m="3">720p HD</button>
+          <button type="button" data-res="1080p" data-m="7">1080p</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <label data-i="optDur">Durée</label>
+        <div class="chips" id="durChips">
+          <button type="button" class="on" data-dur="5">5s</button>
+          <button type="button" data-dur="10">10s</button>
+          <button type="button" data-dur="15">15s</button>
+          <button type="button" data-dur="20">20s</button>
+          <button type="button" data-dur="30">30s</button>
+        </div>
+      </div>
+      <div class="cost-bar">
+        <span data-i="costLbl">Coût estimé</span>
+        <strong id="costVal">3 crédits (4 500 FCFA)</strong>
+      </div>
+    </div>
+
+    <div class="gen-row">
+      <button type="button" class="gen-btn" id="genBtn">
+        <span data-i="generate">Générer</span>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 14.4 9.6 22 12 14.4 14.4 12 22 9.6 14.4 2 12 9.6 9.6 12 2zM19 3l.8 2.2L22 6l-2.2.8L19 9l-.8-2.2L16 6l2.2-.8L19 3z"/></svg>
+      </button>
+      <button type="button" class="cfg-btn" id="cfgBtn" aria-label="Paramètres" aria-expanded="false" title="Qualité et durée">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="#ffffff"/><circle cx="15" cy="17" r="2.2" fill="#ffffff"/></svg>
+      </button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- Section Mes créations -->
+  <section id="creations" aria-labelledby="crHeading">
+    <div class="cr-head">
+      <h2 id="crHeading" data-i="myCreations">Mes créations</h2>
+      <div class="filters" id="crFilters">
+        <button type="button" class="on" data-f="all" data-i="fAll">Toutes</button>
+        <button type="button" data-f="proc" data-i="fProc">En cours</button>
+        <button type="button" data-f="done" data-i="fDone">Terminées</button>
+      </div>
+    </div>
+    <div class="cr-grid" id="crGrid"></div>
+  </section>
+</main>
+
+<!-- Modale Recharge de crédits -->
+<div class="modal-bg" id="creditModal" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <div class="modal">
+    <button type="button" class="modal-x" data-close="creditModal" aria-label="Fermer">×</button>
+    <h3 id="cmTitle" data-i="cmTitle">Recharger mes crédits</h3>
+    <p class="msub" data-i="cmSub">Choisis un pack prépayé, sans abonnement.</p>
+    <div class="packs">
+      <button type="button" class="pack" data-add="1"><div class="ptag">Essai</div><div class="pcred">1 crédit</div><div class="pprice">1 500 FCFA</div></button>
+      <button type="button" class="pack" data-add="5"><div class="ptag">Populaire</div><div class="pcred">5 crédits</div><div class="pprice">7 000 FCFA</div></button>
+      <button type="button" class="pack" data-add="10"><div class="ptag">Créateur</div><div class="pcred">10 crédits</div><div class="pprice">13 000 FCFA</div></button>
+      <button type="button" class="pack" data-add="20"><div class="ptag">Passionné</div><div class="pcred">20 crédits</div><div class="pprice">24 000 FCFA</div></button>
+    </div>
+    <p class="pay-note" data-i="payNote">Paiement sécurisé via Orange Money & MTN Mobile Money</p>
+    <div class="pay-logos" aria-label="Orange Money et MTN Mobile Money">
+      <span class="pay-badge">
+        <svg viewBox="0 0 36 24" aria-hidden="true">
+          <rect width="36" height="24" rx="4" fill="#FF7900"/>
+          <path d="M7 11h11l-2.5-2.5M29 15H18l2.5 2.5" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="6" y="18.5" width="24" height="2.2" rx="1" fill="#111111"/>
+        </svg>
+        <span>Orange Money</span>
+      </span>
+      <span class="pay-badge">
+        <svg viewBox="0 0 36 24" aria-hidden="true">
+          <rect width="36" height="24" rx="4" fill="#FFCC00"/>
+          <ellipse cx="18" cy="12" rx="14" ry="8.5" fill="#004F71"/>
+          <text x="18" y="15" text-anchor="middle" fill="#FFCC00" font-family="Arial,sans-serif" font-weight="900" font-size="8.5">MTN</text>
+        </svg>
+        <span>MTN MoMo</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Profil -->
+<div class="modal-bg" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+  <div class="modal">
+    <button type="button" class="modal-x" data-close="profileModal" aria-label="Fermer">×</button>
+    <h3 id="pmTitle" data-i="mProfile">Profil</h3>
+    <p class="msub" data-i="pmSub">Gère tes informations personnelles.</p>
+    <div class="prof-row">
+      <img id="modalAvatar" src="avatars/2.jpg" alt="">
+      <div>
+        <input type="file" id="avatarFile" accept="image/*" style="display:none">
+        <button type="button" class="pill-btn" id="changeAvatarBtn" data-i="changePhoto">Changer la photo</button>
+      </div>
+    </div>
+    <div class="prof-field">
+      <label for="profName" data-i="pfName">Prénom</label>
+      <input type="text" id="profName">
+    </div>
+    <div class="prof-field">
+      <label for="profPhone" data-i="pfPhone">Téléphone</label>
+      <input type="tel" id="profPhone">
+    </div>
+    <button type="button" class="save-btn" id="saveProfBtn" data-i="save">Enregistrer</button>
+  </div>
+</div>
+
+<script>
+let rawName=(localStorage.getItem("user_firstName")||"").trim();
+let firstName=rawName?rawName.charAt(0).toUpperCase()+rawName.slice(1):"";
+let userPhone=(localStorage.getItem("user_phone")||"").trim();
+let userAvatar=localStorage.getItem("user_avatar")||"avatars/2.jpg";
+
+function syncProfileUI(){
+  ["profileImg","dropImg","modalAvatar"].forEach(id=>document.getElementById(id).src=userAvatar);
+  document.getElementById("userName").textContent=firstName||T[cur].fallbackName;
+  document.getElementById("dropName").textContent=firstName||T[cur].fallbackName;
+  document.getElementById("dropSub").textContent=userPhone||localStorage.getItem("user_email")||"ChangeMe";
+}
+
+let credits=0, res="720p", mult=3, dur=5, mode="character";
+let selectedVideo=null;
+let selectedImages=[];
+let filter="all";
+let creations=[
+  {id:1,title:"Look été — Vidéo tendance",src:"media/welcome-1.mp4",res:"720p",dur:"10s",status:"done",date:"Aujourd'hui"},
+  {id:2,title:"Présentation montre",src:"media/welcome-3.mp4",res:"1080p",dur:"5s",status:"done",date:"Hier"}
+];
+
+const videoZone=document.getElementById("videoZone");
+const videoInput=document.getElementById("videoInput");
+const vEmpty=document.getElementById("vEmpty");
+const vPrev=document.getElementById("vPrev");
+const vPlayer=document.getElementById("vPlayer");
+const vMeta=document.getElementById("vMeta");
+
+const imgZone=document.getElementById("imgZone");
+const imgInput=document.getElementById("imgInput");
+const iEmpty=document.getElementById("iEmpty");
+const iPrev=document.getElementById("iPrev");
+const imgCountLabel=document.getElementById("imgCountLabel");
+
+const genBtn=document.getElementById("genBtn");
+const cfgBtn=document.getElementById("cfgBtn");
+const optsPanel=document.getElementById("optsPanel");
+const toast=document.getElementById("toast");
+
+/* Menu déroulant photo de profil */
+const profileBtn=document.getElementById("profileBtn");
+const profileMenu=document.getElementById("profileMenu");
+profileBtn.onclick=e=>{
+  e.stopPropagation();
+  const open=profileMenu.classList.toggle("open");
+  profileBtn.setAttribute("aria-expanded",String(open));
+};
+document.addEventListener("click",()=>{profileMenu.classList.remove("open");profileBtn.setAttribute("aria-expanded","false")});
+
+document.getElementById("menuProfile").onclick=()=>{
+  profileMenu.classList.remove("open");
+  document.getElementById("profName").value=firstName;
+  document.getElementById("profPhone").value=userPhone;
+  document.getElementById("profileModal").classList.add("open");
+};
+document.getElementById("menuCreations").onclick=()=>{
+  profileMenu.classList.remove("open");
+  tabCreations.classList.add("on");tabStudio.classList.remove("on");
+  document.getElementById("creations").scrollIntoView({behavior:"smooth"});
+};
+document.getElementById("menuLogout").onclick=()=>{
+  localStorage.removeItem("user_firstName");
+  localStorage.removeItem("user_phone");
+  localStorage.removeItem("user_email");
+  location.href="auth.html";
+};
+
+/* Modale Profil */
+document.getElementById("changeAvatarBtn").onclick=()=>document.getElementById("avatarFile").click();
+document.getElementById("avatarFile").onchange=e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{userAvatar=r.result;try{localStorage.setItem("user_avatar",userAvatar)}catch{};syncProfileUI()};
+  r.readAsDataURL(f);
+};
+document.getElementById("saveProfBtn").onclick=()=>{
+  const n=document.getElementById("profName").value.trim();
+  const p=document.getElementById("profPhone").value.trim();
+  if(n){firstName=n.charAt(0).toUpperCase()+n.slice(1);localStorage.setItem("user_firstName",firstName)}
+  userPhone=p;localStorage.setItem("user_phone",p);
+  syncProfileUI();
+  document.getElementById("profileModal").classList.remove("open");
+};
+
+/* Modale Recharge crédits */
+document.getElementById("rechargeBtn").onclick=()=>document.getElementById("creditModal").classList.add("open");
+document.querySelectorAll(".pack").forEach(p=>p.onclick=()=>{
+  const add=Number(p.dataset.add);
+  credits+=add;
+  document.getElementById("creditVal").textContent=credits;
+  document.getElementById("creditModal").classList.remove("open");
+  showToast(T[cur].recharged.replace("{x}",add),true);
+});
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).classList.remove("open"));
+document.querySelectorAll(".modal-bg").forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove("open")});
+
+/* Bascule Change de personnage / Change les objets */
+const modeChar=document.getElementById("modeChar");
+const modeObj=document.getElementById("modeObj");
+function setMode(m){
+  mode=m;
+  modeChar.classList.toggle("on",m==="character");
+  modeObj.classList.toggle("on",m==="objects");
+  modeChar.setAttribute("aria-selected",String(m==="character"));
+  modeObj.setAttribute("aria-selected",String(m==="objects"));
+  document.getElementById("icoPerson").classList.toggle("hi",m==="character");
+  document.getElementById("icoCloth").classList.toggle("hi",m==="objects");
+  document.getElementById("icoObj").classList.toggle("hi",m==="objects");
+  updateModeCopy();
+}
+function updateModeCopy(){
+  document.getElementById("imgTitle").textContent=mode==="character"?T[cur].iTitleChar:T[cur].iTitleObj;
+  document.getElementById("imgHint").textContent=mode==="character"?T[cur].iHintChar:T[cur].iHintObj;
+}
+modeChar.onclick=()=>setMode("character");
+modeObj.onclick=()=>setMode("objects");
+
+function setVideo(url,name){
+  selectedVideo={url,name};
+  vPlayer.src=url;
+  vMeta.textContent=name;
+  vEmpty.style.display="none";
+  vPrev.classList.add("show");
+  updateGenState();
+}
+document.getElementById("vRemove").onclick=e=>{
+  e.stopPropagation();
+  selectedVideo=null;
+  vPlayer.removeAttribute("src");
+  vPrev.classList.remove("show");
+  vEmpty.style.display="flex";
+  videoInput.value="";
+  updateGenState();
+};
+videoZone.onclick=e=>{
+  if(e.target.closest("#vRemove"))return;
+  videoInput.click();
+};
+videoInput.onchange=()=>{
+  const f=videoInput.files[0];
+  if(f) setVideo(URL.createObjectURL(f),f.name);
+};
+["dragover","dragenter"].forEach(ev=>videoZone.addEventListener(ev,e=>{e.preventDefault();videoZone.classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>videoZone.addEventListener(ev,e=>{e.preventDefault();videoZone.classList.remove("drag")}));
+videoZone.addEventListener("drop",e=>{
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type.startsWith("video/")) setVideo(URL.createObjectURL(f),f.name);
+});
+
+/* Images */
+function renderImages(){
+  imgCountLabel.textContent=`${selectedImages.length} / 8`;
+  if(!selectedImages.length){
+    iPrev.classList.remove("show");
+    iEmpty.style.display="flex";
+    updateGenState();
+    return;
+  }
+  iEmpty.style.display="none";
+  iPrev.classList.add("show");
+  iPrev.innerHTML=selectedImages.map((im,i)=>`<div class="ithumb"><img src="${im.url}" alt=""><button type="button" class="rm" data-rm="${i}" aria-label="Retirer">×</button></div>`).join("")
+    +(selectedImages.length<8?`<button type="button" class="iadd" id="addMoreImg" aria-label="Ajouter">+</button>`:"");
+  iPrev.querySelectorAll("[data-rm]").forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    selectedImages.splice(Number(b.dataset.rm),1);
+    renderImages();
+  });
+  const addMore=document.getElementById("addMoreImg");
+  if(addMore) addMore.onclick=e=>{e.stopPropagation();imgInput.click()};
+  updateGenState();
+}
+function addImageFiles(files){
+  for(const f of files){
+    if(selectedImages.length>=8)break;
+    if(f.type.startsWith("image/")) selectedImages.push({url:URL.createObjectURL(f),name:f.name});
+  }
+  renderImages();
+}
+imgZone.onclick=e=>{
+  if(e.target.closest(".rm")||e.target.closest("#addMoreImg"))return;
+  imgInput.click();
+};
+imgInput.onchange=()=>{addImageFiles(imgInput.files);imgInput.value=""};
+["dragover","dragenter"].forEach(ev=>imgZone.addEventListener(ev,e=>{e.preventDefault();imgZone.classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>imgZone.addEventListener(ev,e=>{e.preventDefault();imgZone.classList.remove("drag")}));
+imgZone.addEventListener("drop",e=>addImageFiles(e.dataTransfer.files));
+
+/* Options & calcul crédits */
+cfgBtn.onclick=()=>{
+  const open=optsPanel.classList.toggle("show");
+  cfgBtn.classList.toggle("on",open);
+  cfgBtn.setAttribute("aria-expanded",String(open));
+};
+function updateCost(){
+  const c=Math.ceil(dur/5)*mult;
+  const fcfa=(c*1500).toLocaleString("fr-FR");
+  document.getElementById("costVal").textContent=cur==="fr"?`${c} crédit${c>1?"s":""} (${fcfa} FCFA)`:`${c} credit${c>1?"s":""} (${fcfa} FCFA)`;
+  return c;
+}
+document.getElementById("resChips").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#resChips button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");res=b.dataset.res;mult=Number(b.dataset.m);updateCost();
+});
+document.getElementById("durChips").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#durChips button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");dur=Number(b.dataset.dur);updateCost();
+});
+
+function updateGenState(){
+  genBtn.classList.toggle("ready",Boolean(selectedVideo&&selectedImages.length>0));
+}
+function showToast(text,ok=true){
+  toast.textContent=text;
+  toast.className="toast show "+(ok?"ok":"err");
+}
+
+genBtn.onclick=()=>{
+  if(!selectedVideo){showToast(T[cur].needVid,false);return}
+  if(!selectedImages.length){showToast(T[cur].needImg,false);return}
+  const cost=updateCost();
+  if(credits<cost){
+    showToast(T[cur].noCred.replace("{x}",cost-credits),false);
+    document.getElementById("creditModal").classList.add("open");
+    return;
+  }
+  credits-=cost;
+  document.getElementById("creditVal").textContent=credits;
+  const id=Date.now();
+  const item={
+    id,
+    title:selectedVideo.name.replace(/\.[^.]+$/,""),
+    src:selectedVideo.url,
+    res,dur:dur+"s",
+    status:"proc",
+    date:T[cur].now
+  };
+  creations.unshift(item);
+  renderCreations();
+  showToast(T[cur].genStart,true);
+  document.getElementById("creations").scrollIntoView({behavior:"smooth"});
+  setTimeout(()=>{
+    const found=creations.find(x=>x.id===id);
+    if(found){found.status="done";renderCreations();showToast(T[cur].genDone,true)}
+  },3200);
+};
+
+/* Mes créations */
+function renderCreations(){
+  document.getElementById("crCount").textContent=creations.length;
+  const list=creations.filter(c=>filter==="all"||c.status===filter);
+  const grid=document.getElementById("crGrid");
+  if(!list.length){
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1">${T[cur].empty}</div>`;
+    return;
+  }
+  grid.innerHTML=list.map(c=>`
+    <article class="cr-card">
+      <div class="cr-media">
+        <video src="${c.src}" muted loop playsinline autoplay preload="metadata"></video>
+        <span class="cr-status ${c.status}">${c.status==="done"?T[cur].stDone:T[cur].stProc}</span>
+        <span class="cr-res">${c.res}</span>
+      </div>
+      <div class="cr-body">
+        <div class="cr-title" title="${c.title}">${c.title}</div>
+        <div class="cr-meta">${c.dur} • ${c.date}</div>
+        <div class="cr-acts">
+          <a href="${c.src}" download="${c.title}.mp4">${T[cur].dl}</a>
+          <button type="button" class="del" data-del="${c.id}">${T[cur].del}</button>
+        </div>
+      </div>
+    </article>`).join("");
+  grid.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    creations=creations.filter(x=>x.id!==Number(b.dataset.del));
+    renderCreations();
+  });
+}
+
+document.getElementById("crFilters").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#crFilters button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");filter=b.dataset.f;renderCreations();
+});
+
+const tabStudio=document.getElementById("tabStudio");
+const tabCreations=document.getElementById("tabCreations");
+tabStudio.onclick=()=>{
+  tabStudio.classList.add("on");tabCreations.classList.remove("on");
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+tabCreations.onclick=()=>{
+  tabCreations.classList.add("on");tabStudio.classList.remove("on");
+  document.getElementById("creations").scrollIntoView({behavior:"smooth"});
+};
+
+/* Traductions FR / EN */
+const T={
+  fr:{
+    pageTitle:"Tableau de bord — ChangeMe",
+    tabStudio:"Studio",
+    tabCreations:"Mes créations",
+    credits:"crédit",
+    mProfile:"Profil",
+    mCreations:"Mes créations",
+    mLogout:"Déconnexion",
+    hello:"Bonjour",
+    fallbackName:"créateur",
+    sub:"Remplace ce que tu veux dans une vidéo",
+    modeChar:"Change de personnage",
+    modeObj:"Change les objets",
+    vTitle:"Importer une vidéo de référence",
+    vHint:"Durée de la vidéo : 4 à 30 secondes (MP4, MOV, WebM)",
+    presetsBtn:"Choisir parmi les modèles",
+    attach:"Pièces jointes",
+    iTitleChar:"Ajoute la photo du personnage à intégrer",
+    iHintChar:"Portrait clair ou photo en pied • Jusqu'à 8 images (JPG, PNG, WebP)",
+    iTitleObj:"Ajoute tes produits, objets ou vêtements",
+    iHintObj:"Photo nette de l'objet ou de la tenue • Jusqu'à 8 images (JPG, PNG, WebP)",
+    optRes:"Qualité",
+    optDur:"Durée",
+    costLbl:"Coût estimé",
+    generate:"Générer",
+    myCreations:"Mes créations",
+    fAll:"Toutes",
+    fProc:"En cours",
+    fDone:"Terminées",
+    stDone:"Terminée",
+    stProc:"En cours…",
+    dl:"Télécharger",
+    del:"Supprimer",
+    empty:"Aucune création dans cette catégorie.",
+    needVid:"Importe d'abord une vidéo de référence.",
+    needImg:"Ajoute au moins une image.",
+    noCred:"Il te manque {x} crédit(s) pour cette génération. Recharge ton solde.",
+    recharged:"+ {x} crédit(s) ajouté(s) à ton solde !",
+    genStart:"Génération lancée ! Retrouve ta vidéo dans « Mes créations ».",
+    genDone:"Ta vidéo est prête dans « Mes créations » !",
+    now:"À l'instant",
+    cmTitle:"Recharger mes crédits",
+    cmSub:"Choisis un pack prépayé, sans abonnement.",
+    payNote:"Paiement sécurisé via Orange Money & MTN Mobile Money",
+    pmSub:"Gère tes informations personnelles.",
+    changePhoto:"Changer la photo",
+    pfName:"Prénom",
+    pfPhone:"Téléphone",
+    save:"Enregistrer"
+  },
+  en:{
+    pageTitle:"Dashboard — ChangeMe",
+    tabStudio:"Studio",
+    tabCreations:"My creations",
+    credits:"credit",
+    mProfile:"Profile",
+    mCreations:"My creations",
+    mLogout:"Log out",
+    hello:"Hello",
+    fallbackName:"creator",
+    sub:"Replace anything you want in a video",
+    modeChar:"Swap character",
+    modeObj:"Swap objects",
+    vTitle:"Add reference video to extract motion",
+    vHint:"Video duration: 4–30 seconds (MP4, MOV, WebM)",
+    presetsBtn:"Select from presets",
+    attach:"Attachments",
+    iTitleChar:"Add the photo of the character to swap in",
+    iHintChar:"Clear portrait or full-body photo • Up to 8 images (JPG, PNG, WebP)",
+    iTitleObj:"Add your products, objects or clothes",
+    iHintObj:"Clear photo of the object or outfit • Up to 8 images (JPG, PNG, WebP)",
+    optRes:"Quality",
+    optDur:"Duration",
+    costLbl:"Estimated cost",
+    generate:"Generate",
+    myCreations:"My creations",
+    fAll:"All",
+    fProc:"Processing",
+    fDone:"Completed",
+    stDone:"Ready",
+    stProc:"Processing…",
+    dl:"Download",
+    del:"Delete",
+    empty:"No creations in this category yet.",
+    needVid:"Please upload a reference video first.",
+    needImg:"Please add at least one image.",
+    noCred:"You need {x} more credit(s). Top up your balance.",
+    recharged:"+ {x} credit(s) added to your balance!",
+    genStart:"Generation started! Find your video in “My creations”.",
+    genDone:"Your video is ready in “My creations”!",
+    now:"Just now",
+    cmTitle:"Top up credits",
+    cmSub:"Choose a prepaid pack, no subscription.",
+    payNote:"Secure payment with Orange Money & MTN Mobile Money",
+    pmSub:"Manage your personal details.",
+    changePhoto:"Change photo",
+    pfName:"First name",
+    pfPhone:"Phone",
+    save:"Save"
+  }
+};
+
+let cur=localStorage.getItem("lang")==="en"?"en":"fr";
+function setLang(l){
+  cur=l;
+  document.documentElement.lang=l;
+  document.title=T[l].pageTitle;
+  document.querySelectorAll("[data-i]").forEach(e=>{if(T[l][e.dataset.i])e.textContent=T[l][e.dataset.i]});
+  syncProfileUI();
+  updateModeCopy();
+  updateCost();
+  renderCreations();
+  document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===l));
+  localStorage.setItem("lang",l);
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+setLang(cur);
+</script>
+</body>
+</html>

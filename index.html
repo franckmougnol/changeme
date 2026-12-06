@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChangeMe</title>
+<style>
+:root{--bg:#ffffff;--fg:#14141a;--mut:#5f6070;--line:#e6e6ee;--acc:#7c5cff;--acc2:#a78bfa}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:18px 6vw;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.25rem;letter-spacing:-.02em}
+.logo .mark{width:34px;height:34px;flex:none;filter:drop-shadow(0 4px 10px rgba(124,92,255,.35))}
+.logo span{color:var(--acc2)}
+nav{display:flex;align-items:center;gap:28px;font-size:.95rem;color:var(--mut)}
+nav a{white-space:nowrap}nav a:hover{color:var(--fg)}
+.btn{display:inline-block;padding:10px 20px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;transition:.2s}
+.btn:hover{background:#6a49f0;transform:translateY(-1px)}
+.btn.big{padding:15px 32px;font-size:1.05rem}
+/* dropdown */
+.dd{position:relative}
+.dd>button{white-space:nowrap;background:none;border:0;color:var(--mut);font:inherit;cursor:pointer;padding:4px 0}
+.dd>button:hover,.dd.open>button{color:var(--fg)}
+.dd-menu{display:none;position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);min-width:150px;background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 12px 30px rgba(20,20,40,.14)}
+.dd.open .dd-menu{display:block}
+.dd-menu a{display:block;padding:9px 14px;border-radius:7px;color:var(--fg);font-size:.92rem}
+.dd-menu a:hover{background:#f1effd}
+section{padding:0 6vw}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-top:80px}
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(80px);pointer-events:none}
+.hero::before{width:520px;height:520px;top:-120px;left:50%;margin-left:-480px;background:radial-gradient(circle,rgba(124,92,255,.38),transparent 70%);animation:glow1 12s ease-in-out infinite alternate}
+.hero::after{width:460px;height:460px;bottom:-80px;left:50%;margin-left:0;background:radial-gradient(circle,rgba(251,191,36,.28),rgba(244,114,182,.18) 45%,transparent 70%);animation:glow2 14s ease-in-out infinite alternate}
+@keyframes glow1{to{transform:translate(120px,60px) scale(1.15)}}
+@keyframes glow2{to{transform:translate(-140px,-50px) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.hero::before,.hero::after{animation:none}}
+.hero h1{font-size:clamp(2.4rem,6vw,4.5rem);line-height:1.1;letter-spacing:-.035em;max-width:14ch}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
+.hero p{margin:24px 0 36px;color:var(--mut);font-size:1.15rem;max-width:46ch}
+.hero small{margin-top:16px;color:var(--mut);font-size:.85rem}
+.steps{max-width:900px;margin:0 auto;padding:100px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:40px;text-align:center}
+.steps b{display:block;color:var(--acc2);font-size:.85rem;margin-bottom:8px}
+.drop{margin:16px auto 0;padding:8px;width:min(100%,240px);border:2px dashed var(--acc2);border-radius:16px;background:#f7f7fb}
+.drop video{display:block;width:100%;aspect-ratio:9/16;height:auto;object-fit:cover;border-radius:10px;background:#e4e4ec}
+.steps h3{font-size:1.2rem;margin-bottom:6px}
+.steps p{color:var(--mut);font-size:.95rem}
+#avis{padding:60px 0 80px;text-align:center;overflow:hidden}.marquee{overflow:hidden;margin-top:28px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.track{display:flex;gap:18px;width:max-content;animation:scroll 70s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+@keyframes scroll{to{transform:translateX(calc(-50% - 9px))}}
+.t{width:330px;flex:none;text-align:left;background:#f7f7fb;border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.t em{font-style:normal;font-size:.75rem;color:var(--acc2);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.t p{font-size:.93rem;line-height:1.55}
+.t cite{margin-top:auto}
+@media(prefers-reduced-motion:reduce){.track{animation:none}.marquee{overflow-x:auto}}
+#avis h2{font-size:1.8rem;letter-spacing:-.02em;padding:0 6vw}
+#avis{border-top:1px solid var(--line);scroll-margin-top:60px}
+blockquote{font-size:1.4rem;letter-spacing:-.01em;margin:24px 0 12px}
+cite{color:var(--mut);font-style:normal;font-size:.9rem}
+.stars{color:#fbbf24;letter-spacing:3px}
+#faq{max-width:700px;margin:0 auto;padding:60px 6vw 80px;border-top:1px solid var(--line);scroll-margin-top:60px}
+#faq h2{text-align:center;font-size:1.8rem;margin-bottom:28px;letter-spacing:-.02em}
+#faq details{border-top:1px solid var(--line);padding:16px 0}
+#faq summary{cursor:pointer;font-weight:600}
+#faq details p{color:var(--mut);margin-top:8px}
+.cta{text-align:center;padding:60px 0 100px}
+.cta h2{font-size:2rem;margin-bottom:24px;letter-spacing:-.02em}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:.85rem;text-align:center;padding:20px 6vw 28px}
+.lang{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px}
+.lang button{background:none;border:0;padding:5px 9px;border-radius:999px;cursor:pointer;display:flex;opacity:.55;transition:.2s}
+.lang button:hover{opacity:.9}
+.lang button svg{width:24px;height:16px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.lang button.on{background:#ece9ff;opacity:1}
+.vmarq{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.vtrack{display:flex;gap:16px;width:max-content;animation:vs 45s linear infinite}
+.vmarq:hover .vtrack{animation-play-state:paused}
+@keyframes vs{to{transform:translateX(calc(-50% - 8px))}}
+.vtrack video{width:200px;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:#e4e4ec;flex:none;box-shadow:0 10px 30px rgba(20,20,40,.12)}
+@media(max-width:640px){.vtrack video{width:150px}}
+@media(prefers-reduced-motion:reduce){.vtrack{animation:none}.vmarq{overflow-x:auto}}
+#exemples{max-width:none;margin:0 auto;padding:60px 0 80px;border-top:1px solid var(--line);scroll-margin-top:60px;text-align:center}
+#exemples h2{padding:0 6vw;font-size:1.8rem;margin-bottom:28px;letter-spacing:-.02em}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.card{background:#f7f7fb;border:1px solid var(--line);border-radius:14px;padding:18px}
+.pair{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px}
+.pair span{flex:1;height:110px;border-radius:10px}
+.pair .a{background:linear-gradient(135deg,#e4e4ec,#d2d2de)}
+.pair .b{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.pair i{font-style:normal;color:var(--mut)}
+.card h3{font-size:1.05rem}.card p{color:var(--mut);font-size:.9rem}
+.proof{display:flex;align-items:center;gap:12px;margin-bottom:6px;color:var(--mut);font-size:.9rem}
+.avatars{display:flex}
+.avatars svg,.avatars img{width:34px;height:34px;border-radius:50%;border:2px solid var(--bg);margin-left:-9px;object-fit:cover}
+.avatars svg:first-child,.avatars img:first-child{margin-left:0}
+.uc{width:min(900px,100%);overflow:hidden;margin-top:34px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.uc-track{display:flex;gap:12px;width:max-content;animation:ucs 40s linear infinite}
+.uc:hover .uc-track{animation-play-state:paused}
+@keyframes ucs{to{transform:translateX(calc(-50% - 6px))}}
+.uc span{white-space:nowrap;padding:9px 18px;border:1px solid var(--line);border-radius:999px;background:#f7f7fb;color:var(--fg);font-size:.9rem}
+@media(prefers-reduced-motion:reduce){.uc-track{animation:none}.uc{overflow-x:auto}}
+.flinks{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 24px;margin-bottom:12px}
+.flinks a:hover{color:var(--fg)}
+/* Aide */
+@media(max-width:640px){
+header{padding:12px 4vw}
+nav{gap:8px;font-size:.82rem}
+.logo{font-size:1.05rem;gap:8px}
+.logo .mark{width:30px;height:30px}
+.btn{padding:8px 11px}
+.btn.big{padding:14px 24px;font-size:1rem}
+.lang button{padding:4px 6px}
+.lang button svg{width:20px;height:14px}
+.hero{min-height:100svh;padding:90px 5vw 40px}
+.hero p{font-size:1rem;margin:18px 0 28px}
+.proof{flex-direction:column;gap:8px;text-align:center}
+.steps{padding:60px 0;gap:28px}
+#exemples,#faq{padding:44px 6vw 50px}
+.t{width:280px}
+.cta{padding:40px 0 70px}.cta h2{font-size:1.6rem}
+.dd-menu{left:0;transform:none}
+}
+@media(max-width:440px){.logo b{display:none}}
+@media(max-width:360px){
+nav{gap:6px;font-size:.78rem}
+.btn{padding:7px 9px}
+.lang button{padding:3px 4px}
+.lang button svg{width:18px;height:12px}
+.dd>button span{display:none}
+.dd>button::before{content:"☰ "}
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="#" class="logo"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M13 10.5v11l9-5.5z" fill="#fff"/><path d="M7.5 14a9 9 0 0 1 15.5-4.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M23.5 5.8v4.4h-4.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.5 18a9 9 0 0 1-15.5 4.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 26.2v-4.4h4.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Change<span>Me</span></b></a>
+  <nav>
+    <div class="dd" id="dd">
+      <button id="ddBtn" aria-haspopup="true"><span data-i="menu">Menu</span> ▾</button>
+      <div class="dd-menu">
+        <a href="#exemples" data-i="examples">Exemples</a>
+        <a href="#avis" data-i="reviews">Avis</a>
+        <a href="#faq" data-i="faq">Questions fréquentes</a>
+      </div>
+    </div>
+    <div class="lang" role="group" aria-label="Langue"><button data-lang="fr" class="on" aria-label="Français" title="Français"><svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg></button><button data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 60 30"><clipPath id="u"><path d="M0 0h60v30H0z"/></clipPath><g clip-path="url(#u)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg></button></div>
+    <a href="auth.html" data-i="login">Connexion</a>
+    <a href="auth.html" class="btn" data-i="start">Commencer</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1><span data-i="h1a">Changez ce que vous voulez,</span> <em data-i="h1b">dans n'importe quelle vidéo.</em></h1>
+    <p data-i="sub">Remplacez un visage, un personnage ou un objet en quelques clics. Sans montage, sans compétences.</p>
+    <a id="commencer" href="auth.html" class="btn big" data-i="startFree">Créer ma première vidéo</a>
+    <div class="proof" style="margin-top:22px"><div class="avatars" id="avatars"></div><span data-i="proof">Utilisé par plus de 250 000 personnes</span></div>
+    <small data-i="nocard">Paiement Orange Money et MTN Mobile Money</small>
+    <div class="uc"><div class="uc-track" id="uc"></div></div>
+  </section>
+
+  <section class="steps">
+    <div><b>01</b><h3 data-i="s1t">Importez</h3><p data-i="s1p">Déposez votre vidéo.</p><div class="drop"><video src="media/video-muriel.mp4" autoplay muted loop playsinline preload="auto"></video></div></div>
+    <div><b>02</b><h3 data-i="s2t">Choisissez</h3><p data-i="s2p">Indiquez ce qu'il faut remplacer.</p></div>
+    <div><b>03</b><h3 data-i="s3t">Téléchargez</h3><p data-i="s3p">Récupérez le résultat final.</p></div>
+  </section>
+
+  <section id="exemples">
+    <h2 data-i="exTitle">Ils ont créé ça avec ChangeMe</h2>
+    <div class="vmarq"><div class="vtrack" id="vtrack"></div></div>
+  </section>
+
+  <section id="avis">
+    <h2 data-i="reviews">Avis</h2>
+    <div class="marquee"><div class="track" id="track"></div></div>
+  </section>
+
+  <section id="faq">
+    <h2 data-i="faq">Questions fréquentes</h2>
+    <details><summary data-i="f1q">Comment fonctionne ChangeMe ?</summary><p data-i="f1a"></p></details>
+    <details><summary data-i="f2q"></summary><p data-i="f2a"></p></details>
+    <details><summary data-i="f3q"></summary><p data-i="f3a"></p></details>
+    <details><summary data-i="f4q"></summary><p data-i="f4a"></p></details>
+    <details><summary data-i="f5q"></summary><p data-i="f5a"></p></details>
+  </section>
+
+  <section class="cta">
+    <h2 data-i="ready">Prêt à essayer ?</h2>
+    <a href="auth.html" class="btn big" data-i="start">Commencer</a>
+  </section>
+</main>
+
+<footer id="connexion">
+  <div class="flinks"><a href="#" data-i="privacy">Confidentialité</a><a href="#" data-i="terms">CGU</a><a href="mailto:contact@changeme.me">contact@changeme.me</a></div>
+  <div>© 2026 ChangeMe</div>
+</footer>
+
+
+
+<script>
+const T={
+fr:{menu:"Menu",reviews:"Avis",login:"Connexion",start:"Commencer",h1a:"Changez ce que vous voulez,",h1b:"dans n'importe quelle vidéo.",sub:"Remplacez un visage, un personnage ou un objet en quelques clics. Sans montage, sans compétences.",startFree:"Créer ma première vidéo",proof:"Utilisé par plus de 250 000 personnes",examples:"Exemples",exTitle:"Ils ont créé ça avec ChangeMe",e1t:"Visage",e1p:"Un nouveau visage, un rendu naturel.",e2t:"Personnage",e2p:"Remplacez un personnage entier.",e3t:"Objet",e3p:"Changez n'importe quel objet.",nocard:"Paiement Orange Money et MTN Mobile Money",faq:"Questions fréquentes",privacy:"Confidentialité",terms:"CGU",s1t:"Importez",s1p:"Déposez votre vidéo.",s2t:"Choisissez",s2p:"Indiquez ce qu'il faut remplacer.",s3t:"Téléchargez",s3p:"Récupérez le résultat final.",quote:"« ChangeMe m'a fait gagner des heures de montage. Le résultat est bluffant. »",cite:"Camille D., créatrice de contenu",q1:"Comment ça marche ?",a1:"Importez une vidéo, choisissez l'élément à remplacer, puis téléchargez le résultat.",q2:"Quels formats sont acceptés ?",a2:"MP4, MOV et WebM.",q3:"Mes vidéos sont-elles privées ?",a3:"Oui, vos fichiers ne sont jamais partagés.",q4:"Est-ce gratuit ?",a4:"Vous pouvez commencer gratuitement, sans carte bancaire.",ready:"Prêt à essayer ?",help:"Aide",f1q:"Comment fonctionne ChangeMe ?",f1a:"Tu importes une vidéo depuis ton téléphone, tu ajoutes une photo (de toi, d'un produit ou d'une tenue) et tu cliques sur Générer. Aucun logiciel de montage ni texte technique à écrire : l'IA conserve les mouvements et la lumière de la vidéo d'origine.",f2q:"Puis-je l'utiliser pour un personnage, un produit ou un vêtement ?",f2a:"Oui. Tu peux remplacer une personne dans une vidéo tendance, intégrer ton propre produit (parfum, sac, cosmétique, gadget) dans une vidéo pub, ou tester une tenue en mouvement avant d'acheter.",f3q:"Ai-je besoin d'une carte bancaire ou d'un abonnement ?",f3a:"Non. Il n'y a aucun abonnement mensuel : tu achètes uniquement des packs de crédits quand tu en as besoin, directement par Orange Money ou MTN Mobile Money.",f4q:"Ai-je besoin d'un ordinateur ou d'une application à télécharger ?",f4a:"Non. ChangeMe fonctionne directement dans le navigateur de ton téléphone.",f5q:"Combien de temps faut-il pour recevoir ma vidéo ?",f5a:"En moyenne entre 2 et 5 minutes selon la durée et la résolution. Tu n'es pas obligé de rester sur la page : tu peux la fermer et retrouver ta vidéo dès qu'elle est prête dans « Mes créations ».",hTitle:"Besoin d'aide ?",hSub:"Réponses rapides à vos questions.",support:"Contacter le support"},
+en:{menu:"Menu",reviews:"Reviews",login:"Log in",start:"Get started",h1a:"Change anything you want,",h1b:"in any video.",sub:"Swap a face, a character or an object in a few clicks. No editing, no skills needed.",startFree:"Create my first video",proof:"Used by over 250,000 people",examples:"Examples",exTitle:"They made this with ChangeMe",e1t:"Face",e1p:"A new face, a natural result.",e2t:"Character",e2p:"Replace an entire character.",e3t:"Object",e3p:"Swap any object.",nocard:"Pay with Orange Money and MTN Mobile Money",faq:"Frequently asked questions",privacy:"Privacy",terms:"Terms",s1t:"Upload",s1p:"Drop your video.",s2t:"Choose",s2p:"Tell us what to replace.",s3t:"Download",s3p:"Get your final result.",quote:"“ChangeMe saved me hours of editing. The result is stunning.”",cite:"Camille D., content creator",q1:"How does it work?",a1:"Upload a video, pick the element to replace, then download the result.",q2:"Which formats are supported?",a2:"MP4, MOV and WebM.",q3:"Are my videos private?",a3:"Yes, your files are never shared.",q4:"Is it free?",a4:"You can start for free, no credit card needed.",ready:"Ready to try?",help:"Help",f1q:"How does ChangeMe work?",f1a:"You import a video from your phone, add a photo (of yourself, a product or an outfit) and tap Generate. No editing software or technical prompts: the AI keeps the motion and lighting of the original video.",f2q:"Can I use it for a character, a product or clothing?",f2a:"Yes. You can replace a person in a trending video, place your own product (perfume, bag, cosmetics, gadget) in an ad video, or try an outfit in motion before buying.",f3q:"Do I need a credit card or a subscription?",f3a:"No. There is no monthly subscription: you only buy credit packs when you need them, directly with Orange Money or MTN Mobile Money.",f4q:"Do I need a computer or an app to download?",f4a:"No. ChangeMe works directly in your phone's browser.",f5q:"How long until I get my video?",f5a:"On average 2 to 5 minutes depending on length and resolution. You don't have to stay on the page: close it and find your video in “My creations” once it's ready.",hTitle:"Need help?",hSub:"Quick answers to your questions.",support:"Contact support"}
+};
+const AV=[["#6b4423","#1a1109","#e8b04a","afro"],["#4a2c17","#0d0805","#7c5cff","braids"],["#8d5a36","#1f130b","#34d399","short"],["#5a3820","#120a05","#f472b6","afro"],["#3b2314","#0a0603","#60a5fa","short"]];
+const svgs=AV.map(([s,h,c,t])=>`<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="${c}" opacity=".85"/><path d="M5 40c0-9 7-13 15-13s15 4 15 13z" fill="${h}" opacity=".55"/><rect x="17" y="22" width="6" height="7" fill="${s}"/>${t=="afro"?`<circle cx="20" cy="15" r="11" fill="${h}"/>`:t=="braids"?`<path d="M9 16c0-8 5-11 11-11s11 3 11 11v14h-3V16H12v14H9z" fill="${h}"/>`:""}<ellipse cx="20" cy="17" rx="7" ry="8.5" fill="${s}"/>${t=="short"?`<path d="M13 14c1-5 4-6 7-6s6 1 7 6c-3-2-11-2-14 0z" fill="${h}"/>`:""}<circle cx="17.2" cy="17" r=".9" fill="#111"/><circle cx="22.8" cy="17" r=".9" fill="#111"/><path d="M17.5 21c1.5 1.3 3.5 1.3 5 0" stroke="#111" stroke-width="1" fill="none" stroke-linecap="round"/></svg>`);
+const av=document.getElementById("avatars");
+svgs.forEach((s,i)=>{av.insertAdjacentHTML("beforeend",s);const im=new Image();im.alt="";im.src="avatars/"+(i+1)+".jpg";im.onload=()=>av.children[i].replaceWith(im)});
+const TS=[
+{c:["E-commerce","E-commerce"],q:["J'ai pris une vidéo tendance où quelqu'un présentait un flacon et j'y ai mis mon propre parfum avec une simple photo. En 5 minutes j'avais ma vidéo pub pour mon Statut WhatsApp et mes ventes ont décollé.","I took a trending video of someone showing a bottle and put my own perfume in it with a simple photo. In 5 minutes I had my ad for my WhatsApp Status and my sales took off."],a:["Nadine L., Vendeuse de parfums & cosmétiques","Nadine L., Perfume & cosmetics seller"]},
+{c:["TikTok & Reels","TikTok & Reels"],q:["Je peux enfin reprendre les tendances TikTok sans passer deux heures à me filmer et recommencer mes prises. Une vidéo, un selfie et le rendu est prêt à poster en quelques minutes.","I can finally follow TikTok trends without spending two hours filming and redoing takes. One video, one selfie, and it's ready to post in minutes."],a:["Kévin T., Créateur de contenu","Kévin T., Content creator"]},
+{c:["Boutique en ligne","Online store"],q:["Avant, je payais cher pour filmer chaque nouvel arrivage de sacs et de chaussures. Avec ChangeMe, je mets mes articles directement dans des vidéos déjà dynamiques.","I used to pay a lot to film every new batch of bags and shoes. With ChangeMe, I put my items straight into already dynamic videos."],a:["Brice D., Commerçant en ligne","Brice D., Online merchant"]},
+{c:["Fun & WhatsApp","Fun & WhatsApp"],q:["J'ai mis le visage de mon meilleur ami dans un clip de danse pour son anniversaire, tout le groupe WhatsApp a explosé de rire. Les mouvements et la lumière restent super naturels.","I put my best friend's face in a dance clip for his birthday and the whole WhatsApp group burst out laughing. The movements and lighting stay super natural."],a:["Aïcha M., Étudiante","Aïcha M., Student"]},
+{c:["Publicité","Advertising"],q:["Ce que j'aime, c'est que je n'ai pas besoin de me filmer ni de maîtriser le montage. Je mets la photo de mon produit, je télécharge en HD et je lance ma pub Facebook tout de suite.","What I love is that I don't need to film myself or master editing. I add my product photo, download in HD and launch my Facebook ad right away."],a:["Clarisse N., Gérante de boutique","Clarisse N., Shop manager"]},
+{c:["Musique & Clips","Music & Clips"],q:["Pour annoncer la sortie de mon nouveau son, j'ai testé plusieurs ambiances visuelles en me mettant directement dans des plans cinéma. Ça m'a donné des teasers propres pour Instagram sans louer de studio.","To announce my new track, I tried several visual moods by putting myself straight into cinema shots. I got clean Instagram teasers without renting a studio."],a:["Yannick O., Artiste indépendant","Yannick O., Independent artist"]},
+{c:["Freelance","Freelance"],q:["Je gère les réseaux sociaux de plusieurs petites marques. Pouvoir changer un personnage ou un produit dans une vidéo en 3 clics me fait gagner des heures de tournage chaque semaine.","I manage social media for several small brands. Swapping a character or product in a video in 3 clicks saves me hours of shooting every week."],a:["Rodrigue F., Community Manager","Rodrigue F., Community Manager"]},
+{c:["Shopping & Mode","Shopping & Fashion"],q:["J'adore essayer les habits avant d'acheter. Quand je vois une tenue qui me plaît sur internet, je télécharge la photo et je l'essaie sur moi en vidéo sur ChangeMe pour voir ce que ça donne en mouvement avant de commander.","I love trying clothes before buying. When I see an outfit I like online, I download the photo and try it on myself in video on ChangeMe to see how it looks in motion before ordering."],a:["Inès B., Passionnée de mode","Inès B., Fashion enthusiast"]}
+];
+function renderT(l){
+  const i=l==='fr'?0:1;
+  const h=TS.map(t=>`<figure class="t"><em>${t.c[i]}</em><div class="stars">★★★★★</div><p>« ${t.q[i]} »</p><cite>— ${t.a[i]}</cite></figure>`).join("");
+  document.getElementById('track').innerHTML=h+h;
+}
+const UC=[["Essayer des vêtements","Try on clothes"],["Reprendre une tendance TikTok ou Reels","Follow a TikTok or Reels trend"],["Faire des vidéos drôles","Make funny videos"],["Se voir dans un autre décor","See yourself in another setting"],["Placer son produit dans une vidéo virale","Put your product in a viral video"],["Présenter des vêtements","Showcase clothes"],["Produire du contenu","Create content"]];
+function renderUC(l){const h=UC.map(u=>`<span>${u[l==='fr'?0:1]}</span>`).join("");document.getElementById('uc').innerHTML=h+h}
+const VID=["changeme-5","changeme-6","changeme-2","changeme-3","changeme-4"];
+{const one=[].concat(VID,VID).map(n=>`<video src="media/${n}.mp4" autoplay muted loop playsinline preload="metadata"></video>`).join("");document.getElementById("vtrack").innerHTML=one+one}
+function setLang(l){
+  renderUC(l);
+  renderT(l);
+  document.documentElement.lang=l;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[l][e.dataset.i]);
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
+  document.title=l==='fr'?"ChangeMe — Remplacez n'importe quoi dans vos vidéos":"ChangeMe — Swap anything in your videos";
+  localStorage.setItem('lang',l);
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+setLang(localStorage.getItem('lang')||'fr');
+const dd=document.getElementById('dd');
+document.getElementById('ddBtn').onclick=e=>{e.stopPropagation();dd.classList.toggle('open')};
+document.addEventListener('click',()=>dd.classList.remove('open'));
+</script>
+</body>
+</html>
+

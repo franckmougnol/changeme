@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parle-nous de toi — ChangeMe</title>
+<style>
+:root{--bg:#ffffff;--fg:#14141a;--mut:#5f6070;--line:#e6e6ee;--acc:#7c5cff;--acc2:#a78bfa}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--fg);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+/* Effet light subtil */
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(85px);pointer-events:none}
+body::before{width:460px;height:460px;top:-140px;left:50%;margin-left:-420px;background:radial-gradient(circle,rgba(124,92,255,.32),transparent 70%);animation:glow1 12s ease-in-out infinite alternate}
+body::after{width:420px;height:420px;bottom:-120px;left:50%;margin-left:20px;background:radial-gradient(circle,rgba(251,191,36,.24),rgba(244,114,182,.16) 45%,transparent 70%);animation:glow2 14s ease-in-out infinite alternate}
+@keyframes glow1{to{transform:translate(90px,50px) scale(1.12)}}
+@keyframes glow2{to{transform:translate(-100px,-40px) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 6vw}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;color:var(--mut);transition:.2s}
+.back:hover{color:var(--fg)}
+.lang{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.78)}
+.lang button{background:none;border:0;padding:5px 9px;border-radius:999px;cursor:pointer;display:flex;opacity:.55;transition:.2s}
+.lang button:hover{opacity:.9}
+.lang button svg{width:22px;height:15px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.lang button.on{background:#ece9ff;opacity:1}
+
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:16px 5vw 44px}
+.card{width:100%;max-width:440px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:34px 30px;box-shadow:0 20px 50px rgba(20,20,40,.08)}
+
+.head{text-align:center;margin-bottom:26px}
+.mark{width:44px;height:44px;margin:0 auto 14px;display:block;filter:drop-shadow(0 6px 14px rgba(124,92,255,.32))}
+.head h1{font-size:1.65rem;letter-spacing:-.03em;line-height:1.2;margin-bottom:8px}
+.head p{color:var(--mut);font-size:.94rem;max-width:34ch;margin:0 auto}
+
+form{display:flex;flex-direction:column;gap:18px}
+.field{display:flex;flex-direction:column;gap:7px}
+label{font-size:.88rem;font-weight:600;color:var(--fg);display:inline-flex;align-items:center;gap:4px}
+.req{color:#ef4444;font-weight:700;font-size:1rem;line-height:1}
+
+input[type=text],.phone-wrap{width:100%;border-radius:12px;border:1px solid var(--line);background:#ffffff;transition:.2s}
+input[type=text]{padding:13px 14px;color:var(--fg);font:inherit;font-size:.95rem;outline:none}
+input[type=text]::placeholder{color:#b4b4c2}
+input[type=text]:focus,.phone-wrap:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(124,92,255,.15)}
+
+/* Sélecteur de pays avec vrai drapeau SVG */
+.phone-wrap{position:relative;display:flex;align-items:center}
+.cbtn{display:inline-flex;align-items:center;gap:7px;border:0;background:#f7f7fb;color:var(--fg);font:inherit;font-size:.9rem;font-weight:600;padding:13px 10px 13px 12px;border-right:1px solid var(--line);border-radius:11px 0 0 11px;cursor:pointer;flex:none;transition:.15s}
+.cbtn:hover{background:#efeff7}
+.cbtn .flag,.citem .flag{width:22px;height:15px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none;display:block}
+.cbtn .chev{font-size:.7rem;color:var(--mut);margin-left:1px}
+.cmenu{display:none;position:absolute;top:calc(100% + 6px);left:0;width:265px;max-height:230px;overflow-y:auto;background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:0 16px 36px rgba(20,20,40,.14);z-index:20}
+.cmenu.open{display:block}
+.citem{width:100%;display:flex;align-items:center;gap:9px;border:0;background:none;padding:8px 10px;border-radius:8px;font:inherit;font-size:.88rem;color:var(--fg);cursor:pointer;text-align:left}
+.citem:hover,.citem.sel{background:#f1effd}
+.citem .cname{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.citem .cdial{color:var(--mut);font-size:.82rem;font-weight:600}
+
+.phone-wrap input[type=tel]{flex:1;min-width:0;border:0;background:transparent;padding:13px 12px;color:var(--fg);font:inherit;font-size:.95rem;outline:none}
+.phone-wrap input[type=tel]::placeholder{color:#b4b4c2}
+
+/* Preuve sociale avatars + 4 étoiles sur 5 */
+.proof{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px;padding:12px 14px;border-radius:14px;background:#f7f7fb;border:1px solid var(--line);font-size:.85rem;color:var(--mut)}
+.avatars{display:flex;flex:none}
+.avatars img{width:30px;height:30px;border-radius:50%;border:2px solid #ffffff;margin-left:-8px;object-fit:cover;box-shadow:0 2px 6px rgba(20,20,40,.1)}
+.avatars img:first-child{margin-left:0}
+.proof-meta{display:flex;flex-direction:column;gap:2px;line-height:1.3}
+.proof-meta strong{color:var(--fg);font-weight:600}
+.stars{display:inline-flex;align-items:center;gap:2px;font-size:.85rem}
+.stars .on{color:#f59e0b}
+.stars .off{color:#d1d1dc}
+.stars .note{margin-left:4px;font-size:.78rem;font-weight:600;color:var(--mut)}
+
+/* Bouton Continuer (légèrement coloré par défaut, puis brillant quand rempli) */
+.btn{position:relative;overflow:hidden;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 20px;border:1px solid #c7b8ff;border-radius:13px;background:linear-gradient(135deg,#cfc2ff,#dcd3ff);color:#4f35b8;font:inherit;font-size:.98rem;font-weight:600;cursor:not-allowed;transition:all .25s ease}
+.btn svg{width:18px;height:18px;transition:transform .2s}
+.btn.ready{border-color:transparent;background:linear-gradient(135deg,#7c5cff 0%,#9d6bff 50%,#7c5cff 100%);background-size:200% 200%;color:#ffffff;cursor:pointer;box-shadow:0 0 0 3px rgba(124,92,255,.18),0 10px 28px rgba(124,92,255,.45);animation:btnGlow 2.2s ease-in-out infinite}
+.btn.ready::after{content:"";position:absolute;top:0;left:-75%;width:50%;height:100%;background:linear-gradient(110deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 2.4s ease-in-out infinite}
+.btn.ready:hover{transform:translateY(-1px);box-shadow:0 0 0 4px rgba(124,92,255,.24),0 14px 34px rgba(124,92,255,.55)}
+.btn.ready:hover svg{transform:translateX(3px)}
+@keyframes btnGlow{
+  0%,100%{box-shadow:0 0 0 3px rgba(124,92,255,.16),0 8px 24px rgba(124,92,255,.42)}
+  50%{box-shadow:0 0 0 6px rgba(124,92,255,.26),0 12px 34px rgba(124,92,255,.65)}
+}
+@keyframes shine{
+  0%{left:-75%}
+  55%,100%{left:135%}
+}
+@media(prefers-reduced-motion:reduce){.btn.ready,.btn.ready::after{animation:none}}
+
+.msg{margin-top:4px;padding:10px 14px;border-radius:10px;font-size:.86rem;text-align:center;display:none;background:#f1effd;color:#4c35b8;border:1px solid #d9d0ff}
+.msg.show{display:block}
+
+@media(max-width:480px){
+  .card{padding:26px 18px;border-radius:18px}
+  .head h1{font-size:1.45rem}
+  .proof{flex-direction:column;gap:8px;text-align:center}
+  .proof-meta{align-items:center}
+  .cmenu{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="welcome.html" class="back" data-i="back">← Retour</a>
+  <div class="lang" role="group" aria-label="Langue">
+    <button data-lang="fr" class="on" aria-label="Français" title="Français"><svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg></button>
+    <button data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 60 30"><clipPath id="u"><path d="M0 0h60v30H0z"/></clipPath><g clip-path="url(#u)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg></button>
+  </div>
+</div>
+
+<main>
+  <section class="card" aria-labelledby="title">
+    <div class="head">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M13 10.5v11l9-5.5z" fill="#fff"/><path d="M7.5 14a9 9 0 0 1 15.5-4.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M23.5 5.8v4.4h-4.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.5 18a9 9 0 0 1-15.5 4.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 26.2v-4.4h4.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1 id="title" data-i="title">Parle-nous de toi</h1>
+      <p data-i="sub">Ces informations nous aident à personnaliser ton expérience</p>
+    </div>
+
+    <form id="profileForm" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="firstName"><span class="req" aria-hidden="true">*</span><span data-i="fnLabel">Ton prénom</span></label>
+        <input type="text" id="firstName" name="firstName" value="" placeholder="Ex : Franck" required>
+      </div>
+
+      <div class="field">
+        <label for="phone"><span class="req" aria-hidden="true">*</span><span data-i="phLabel">Ton numéro de téléphone</span></label>
+        <div class="phone-wrap" id="phoneWrap">
+          <button type="button" class="cbtn" id="countryBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Pays">
+            <span id="cFlag"></span><span id="cDial">+237</span><span class="chev">▾</span>
+          </button>
+          <div class="cmenu" id="countryMenu" role="listbox" aria-label="Pays"></div>
+          <input type="tel" id="phone" name="phone" value="" inputmode="tel" placeholder="Ex : 0766777677" required>
+        </div>
+      </div>
+
+      <div class="proof">
+        <div class="avatars" aria-hidden="true">
+          <img src="avatars/1.jpg" alt="">
+          <img src="avatars/2.jpg" alt="">
+          <img src="avatars/3.jpg" alt="">
+          <img src="avatars/4.jpg" alt="">
+          <img src="avatars/5.jpg" alt="">
+        </div>
+        <div class="proof-meta">
+          <div class="stars" aria-label="4 sur 5 étoiles">
+            <span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="off">★</span>
+            <span class="note">4/5</span>
+          </div>
+          <span data-i="proof">Utilisé par <strong>+250K</strong> utilisateurs</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn" id="nextBtn" disabled>
+        <span data-i="cont">Continuer</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </button>
+
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+</main>
+
+<script>
+const V3=(a,b,c,s="")=>`<svg class="flag" viewBox="0 0 30 20"><rect width="10" height="20" fill="${a}"/><rect x="10" width="10" height="20" fill="${b}"/><rect x="20" width="10" height="20" fill="${c}"/>${s}</svg>`;
+const H3=(a,b,c,s="")=>`<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="6.7" fill="${a}"/><rect y="6.7" width="30" height="6.7" fill="${b}"/><rect y="13.3" width="30" height="6.7" fill="${c}"/>${s}</svg>`;
+const STAR=(c,x=15,y=10,r=3.2)=>{let p="";for(let i=0;i<10;i++){const a=(i*36-90)*Math.PI/180,d=i%2?r*.42:r;p+=`${(x+Math.cos(a)*d).toFixed(1)},${(y+Math.sin(a)*d).toFixed(1)} `}return `<polygon points="${p.trim()}" fill="${c}"/>`};
+
+const FLAGS={
+  CM:V3("#007a5e","#ce1126","#fcd116",STAR("#fcd116")),
+  CI:V3("#f77f00","#ffffff","#009e60"),
+  SN:V3("#00853f","#fdef42","#e31b23",STAR("#00853f")),
+  BJ:`<svg class="flag" viewBox="0 0 30 20"><rect width="12" height="20" fill="#008751"/><rect x="12" width="18" height="10" fill="#fcd116"/><rect x="12" y="10" width="18" height="10" fill="#e8112d"/></svg>`,
+  TG:`<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#006a4e"/><rect y="4" width="30" height="4" fill="#ffce00"/><rect y="12" width="30" height="4" fill="#ffce00"/><rect width="12" height="12" fill="#d21034"/>${STAR("#fff",6,6,3)}</svg>`,
+  GA:H3("#009e60","#fcd116","#3a75c4"),
+  CG:`<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fbde4a"/><polygon points="0,0 20,0 0,20" fill="#009543"/><polygon points="30,20 10,20 30,0" fill="#dc241f"/></svg>`,
+  CD:`<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#007fff"/><path d="M0 20L30 0" stroke="#f7d618" stroke-width="6"/><path d="M0 20L30 0" stroke="#ce1021" stroke-width="3.6"/>${STAR("#f7d618",6,5.5,3)}</svg>`,
+  ML:V3("#14b53a","#fcd116","#ce1126"),
+  BF:`<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="10" fill="#ef2b2d"/><rect y="10" width="30" height="10" fill="#009e49"/>${STAR("#fcd116",15,10,3.6)}</svg>`,
+  GN:V3("#ce1126","#fcd116","#009460"),
+  NE:H3("#e05206","#ffffff","#0db02b",`<circle cx="15" cy="10" r="2.7" fill="#e05206"/>`),
+  TD:V3("#002664","#fecb00","#c60c30"),
+  MG:`<svg class="flag" viewBox="0 0 30 20"><rect width="10" height="20" fill="#ffffff"/><rect x="10" width="20" height="10" fill="#fc3d32"/><rect x="10" y="10" width="20" height="10" fill="#007e3a"/></svg>`,
+  MA:`<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#c1272d"/>${STAR("#006233",15,10,4)}</svg>`,
+  DZ:`<svg class="flag" viewBox="0 0 30 20"><rect width="15" height="20" fill="#006233"/><rect x="15" width="15" height="20" fill="#ffffff"/><circle cx="15" cy="10" r="4.8" fill="#d21034"/><circle cx="16.4" cy="10" r="3.8" fill="#ffffff"/>${STAR("#d21034",17.3,10,1.7)}</svg>`,
+  TN:`<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#e70013"/><circle cx="15" cy="10" r="5.2" fill="#ffffff"/><circle cx="15.3" cy="10" r="3.4" fill="#e70013"/><circle cx="16.4" cy="10" r="2.7" fill="#ffffff"/>${STAR("#e70013",16.8,10,1.4)}</svg>`,
+  NG:V3("#008751","#ffffff","#008751"),
+  GH:H3("#cf0921","#fcd20f","#006b3f",STAR("#111",15,10,3.1)),
+  KE:`<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="6" fill="#111"/><rect y="6" width="30" height="8" fill="#fff"/><rect y="7" width="30" height="6" fill="#bb0000"/><rect y="14" width="30" height="6" fill="#006600"/></svg>`,
+  ZA:`<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="10" fill="#e03c31"/><rect y="10" width="30" height="10" fill="#001489"/><polygon points="0,0 13,10 0,20" fill="#111"/><path d="M0 0L13 10L0 20M13 10H30" fill="none" stroke="#fff" stroke-width="5.2"/><path d="M0 0L13 10L0 20M13 10H30" fill="none" stroke="#007749" stroke-width="3.2"/></svg>`,
+  FR:V3("#0055a4","#ffffff","#ef4135"),
+  BE:V3("#111111","#fae042","#ed2939"),
+  CH:`<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#d52b1e"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/></svg>`,
+  CA:V3("#d80621","#ffffff","#d80621",STAR("#d80621",15,10,3.5)),
+  US:`<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M0 1.5h30M0 4.8h30M0 8.1h30M0 11.4h30M0 14.7h30M0 18h30" stroke="#b22234" stroke-width="1.8"/><rect width="13" height="10.8" fill="#3c3b6e"/></svg>`,
+  GB:`<svg class="flag" viewBox="0 0 60 30"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg>`
+};
+
+const COUNTRIES=[
+  ["CM","+237","Cameroun"],["CI","+225","Côte d'Ivoire"],["SN","+221","Sénégal"],
+  ["BJ","+229","Bénin"],["TG","+228","Togo"],["GA","+241","Gabon"],
+  ["CG","+242","Congo"],["CD","+243","RD Congo"],["ML","+223","Mali"],
+  ["BF","+226","Burkina Faso"],["GN","+224","Guinée"],["NE","+227","Niger"],
+  ["TD","+235","Tchad"],["MG","+261","Madagascar"],["MA","+212","Maroc"],
+  ["DZ","+213","Algérie"],["TN","+216","Tunisie"],["NG","+234","Nigeria"],
+  ["GH","+233","Ghana"],["KE","+254","Kenya"],["ZA","+27","Afrique du Sud"],
+  ["FR","+33","France"],["BE","+32","Belgique"],["CH","+41","Suisse"],
+  ["CA","+1","Canada"],["US","+1","États-Unis"],["GB","+44","Royaume-Uni"]
+];
+
+let selected=COUNTRIES[0], userChangedCountry=false;
+const cBtn=document.getElementById("countryBtn");
+const cFlag=document.getElementById("cFlag");
+const cDial=document.getElementById("cDial");
+const cMenu=document.getElementById("countryMenu");
+
+function renderCountry(){
+  cFlag.innerHTML=FLAGS[selected[0]];
+  cDial.textContent=selected[1];
+  cBtn.title=selected[2];
+  cMenu.querySelectorAll(".citem").forEach(el=>el.classList.toggle("sel",el.dataset.iso===selected[0]));
+}
+COUNTRIES.forEach(c=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.className="citem";
+  b.dataset.iso=c[0];
+  b.setAttribute("role","option");
+  b.innerHTML=`${FLAGS[c[0]]}<span class="cname">${c[2]}</span><span class="cdial">${c[1]}</span>`;
+  b.onclick=()=>{selected=c;userChangedCountry=true;renderCountry();cMenu.classList.remove("open");cBtn.setAttribute("aria-expanded","false");ph.focus()};
+  cMenu.appendChild(b);
+});
+cBtn.onclick=e=>{
+  e.stopPropagation();
+  const open=cMenu.classList.toggle("open");
+  cBtn.setAttribute("aria-expanded",String(open));
+};
+document.addEventListener("click",()=>{cMenu.classList.remove("open");cBtn.setAttribute("aria-expanded","false")});
+renderCountry();
+
+/* Détection automatique du pays (fuseau horaire puis IP si disponible) */
+const TZ_MAP={
+  "Africa/Douala":"CM","Africa/Abidjan":"CI","Africa/Dakar":"SN","Africa/Porto-Novo":"BJ",
+  "Africa/Lome":"TG","Africa/Libreville":"GA","Africa/Brazzaville":"CG","Africa/Kinshasa":"CD",
+  "Africa/Lubumbashi":"CD","Africa/Bamako":"ML","Africa/Ouagadougou":"BF","Africa/Conakry":"GN",
+  "Africa/Niamey":"NE","Africa/Ndjamena":"TD","Indian/Antananarivo":"MG","Africa/Casablanca":"MA",
+  "Africa/Algiers":"DZ","Africa/Tunis":"TN","Africa/Lagos":"NG","Africa/Accra":"GH",
+  "Africa/Nairobi":"KE","Africa/Johannesburg":"ZA","Europe/Paris":"FR","Europe/Brussels":"BE",
+  "Europe/Zurich":"CH","America/Toronto":"CA","America/Montreal":"CA","America/New_York":"US",
+  "Europe/London":"GB"
+};
+function setCountryByIso(iso){
+  if(!iso||userChangedCountry)return;
+  const found=COUNTRIES.find(c=>c[0]===iso.trim().toUpperCase());
+  if(found){selected=found;renderCountry()}
+}
+try{
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if(TZ_MAP[tz]) setCountryByIso(TZ_MAP[tz]);
+}catch{}
+fetch("https://ipapi.co/country_code/",{signal:AbortSignal.timeout?AbortSignal.timeout(2500):undefined})
+  .then(r=>r.ok?r.text():"")
+  .then(code=>setCountryByIso(code))
+  .catch(()=>{});
+
+/* Activation & brillance du bouton Continuer quand les deux champs sont remplis */
+const fn=document.getElementById("firstName");
+const ph=document.getElementById("phone");
+const btn=document.getElementById("nextBtn");
+const msg=document.getElementById("msg");
+
+fn.value="";
+ph.value="";
+
+function checkForm(){
+  const okName=fn.value.trim().length>=2;
+  const digits=ph.value.replace(/\D/g,"");
+  const okPhone=digits.length>=6;
+  const ready=okName&&okPhone;
+  btn.disabled=!ready;
+  btn.classList.toggle("ready",ready);
+}
+fn.addEventListener("input",checkForm);
+ph.addEventListener("input",checkForm);
+checkForm();
+
+const T={
+  fr:{
+    pageTitle:"Parle-nous de toi — ChangeMe",
+    back:"← Retour",
+    title:"Parle-nous de toi",
+    sub:"Ces informations nous aident à personnaliser ton expérience",
+    fnLabel:"Ton prénom",
+    fnPh:"Ex : Franck",
+    phLabel:"Ton numéro de téléphone",
+    phPh:"Ex : 0766777677",
+    proof:"Utilisé par <strong>+250K</strong> utilisateurs",
+    cont:"Continuer",
+    saved:"Profil enregistré pour "
+  },
+  en:{
+    pageTitle:"Tell us about yourself — ChangeMe",
+    back:"← Back",
+    title:"Tell us about yourself",
+    sub:"This information helps us personalize your experience",
+    fnLabel:"Your first name",
+    fnPh:"e.g. Franck",
+    phLabel:"Your phone number",
+    phPh:"e.g. 0766777677",
+    proof:"Used by <strong>+250K</strong> users",
+    cont:"Continue",
+    saved:"Profile saved for "
+  }
+};
+let cur=localStorage.getItem("lang")==="en"?"en":"fr";
+function setLang(l){
+  cur=l;
+  document.documentElement.lang=l;
+  document.title=T[l].pageTitle;
+  document.querySelectorAll("[data-i]").forEach(e=>{
+    const k=e.dataset.i;
+    if(!T[l][k])return;
+    if(k==="proof") e.innerHTML=T[l][k];
+    else e.textContent=T[l][k];
+  });
+  fn.placeholder=T[l].fnPh;
+  ph.placeholder=T[l].phPh;
+  document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===l));
+  localStorage.setItem("lang",l);
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+setLang(cur);
+
+document.getElementById("profileForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(btn.disabled)return;
+  localStorage.setItem("user_firstName",fn.value.trim());
+  localStorage.setItem("user_phone",selected[1]+" "+ph.value.trim());
+  location.href="dashboard.html";
+});
+</script>
+</body>
+</html>

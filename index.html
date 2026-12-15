@@ -240,6 +240,7 @@ setLang(localStorage.getItem('lang')||'fr');
 const dd=document.getElementById('dd');
 document.getElementById('ddBtn').onclick=e=>{e.stopPropagation();dd.classList.toggle('open')};
 document.addEventListener('click',()=>dd.classList.remove('open'));
+try{let v=localStorage.getItem('cm_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('cm_vid',v)}fetch('https://sdpmwhfbedrrwpvhgpof.supabase.co/rest/v1/rpc/track_visit',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':'sb_publishable_AZq7srC6bTKo-h_D33jRWA_ui2YzHRg'},body:JSON.stringify({p_visitor_id:v,p_page:location.pathname||'/',p_referrer:document.referrer||''})}).catch(()=>{})}catch{}
 </script>
 </body>
 </html>

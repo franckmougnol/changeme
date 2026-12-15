@@ -363,36 +363,39 @@ function renderAll(){
   document.getElementById("cntPays").textContent=state.payments.length;
   document.getElementById("cntJobs").textContent=state.jobs.length;
 
+  const convSignup=s.unique_visitors>0?Math.round((s.total_users/s.unique_visitors)*100):0;
+  const convPaid=s.total_users>0?Math.round((s.paying_users/s.total_users)*100):0;
+
   document.getElementById("kpiGrid").innerHTML=`
     <div class="kpi hi">
+      <span class="klbl">Visiteurs du site</span>
+      <span class="kval">${fmtNum(s.unique_visitors)}</span>
+      <span class="ksub">${fmtNum(s.visitors_today)} ces 24h • ${fmtNum(s.total_pageviews)} pages vues</span>
+    </div>
+    <div class="kpi hi">
+      <span class="klbl">Inscriptions</span>
+      <span class="kval">${fmtNum(s.total_users)}</span>
+      <span class="ksub">${fmtNum(s.onboarded_users)} profils complétés${s.unique_visitors>0?" • "+convSignup+"% des visiteurs":""}</span>
+    </div>
+    <div class="kpi hi">
+      <span class="klbl">Personnes qui ont payé</span>
+      <span class="kval">${fmtNum(s.paying_users)}</span>
+      <span class="ksub">${convPaid}% des inscrits • ${fmtNum(s.payments_succeeded)} paiement(s) réussi(s)</span>
+    </div>
+    <div class="kpi">
       <span class="klbl">Revenus encaissés</span>
       <span class="kval">${fmtNum(s.total_revenue_fcfa)} FCFA</span>
       <span class="ksub">Net SasPay : ${fmtNum(s.net_revenue_fcfa)} FCFA</span>
     </div>
     <div class="kpi">
-      <span class="klbl">Paiements réussis</span>
-      <span class="kval">${fmtNum(s.payments_succeeded)}</span>
-      <span class="ksub">${s.payments_pending} en attente • ${s.payments_failed} échoués</span>
-    </div>
-    <div class="kpi">
-      <span class="klbl">Utilisateurs</span>
-      <span class="kval">${fmtNum(s.total_users)}</span>
-      <span class="ksub">${fmtNum(s.onboarded_users)} profils complétés</span>
-    </div>
-    <div class="kpi">
       <span class="klbl">Vidéos terminées</span>
       <span class="kval">${fmtNum(s.jobs_succeeded)}</span>
-      <span class="ksub">sur ${fmtNum(s.total_jobs)} tâches totales</span>
-    </div>
-    <div class="kpi">
-      <span class="klbl">Générations actives</span>
-      <span class="kval">${fmtNum(s.jobs_processing)}</span>
-      <span class="ksub">${fmtNum(s.jobs_failed)} échecs</span>
+      <span class="ksub">${fmtNum(s.jobs_processing)} en cours • ${fmtNum(s.jobs_failed)} échecs (sur ${fmtNum(s.total_jobs)})</span>
     </div>
     <div class="kpi">
       <span class="klbl">Crédits clients</span>
       <span class="kval">${fmtNum(s.total_credits_in_circulation)}</span>
-      <span class="ksub">en circulation</span>
+      <span class="ksub">${s.payments_pending} paiement(s) en attente</span>
     </div>
   `;
 

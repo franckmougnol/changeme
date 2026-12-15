@@ -44,3 +44,31 @@ window.getAuthedProfile = async function () {
     .maybeSingle();
   return { user, profile };
 };
+
+// Lightweight non-blocking visitor counter (excludes admin.html)
+(function trackSiteVisit() {
+  try {
+    const p = location.pathname || "/";
+    if (p.includes("admin")) return;
+    let vid = localStorage.getItem("cm_vid");
+    if (!vid) {
+      vid = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : (Math.random().toString(36).slice(2) + Date.now().toString(36));
+      localStorage.setItem("cm_vid", vid);
+    }
+    fetch(window.SB_URL + "/rest/v1/rpc/track_visit", {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": window.SB_KEY
+      },
+      body: JSON.stringify({
+        p_visitor_id: vid,
+        p_page: p,
+        p_referrer: document.referrer || ""
+      })
+    }).catch(() => {});
+  } catch {}
+})();

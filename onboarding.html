@@ -163,6 +163,8 @@ input[type=text]:focus,.phone-wrap:focus-within{border-color:var(--acc);box-shad
   </section>
 </main>
 
+<script src="vendor/supabase.min.js"></script>
+<script src="supabase-client.js"></script>
 <script>
 const V3=(a,b,c,s="")=>`<svg class="flag" viewBox="0 0 30 20"><rect width="10" height="20" fill="${a}"/><rect x="10" width="10" height="20" fill="${b}"/><rect x="20" width="10" height="20" fill="${c}"/>${s}</svg>`;
 const H3=(a,b,c,s="")=>`<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="6.7" fill="${a}"/><rect y="6.7" width="30" height="6.7" fill="${b}"/><rect y="13.3" width="30" height="6.7" fill="${c}"/>${s}</svg>`;
@@ -333,12 +335,46 @@ function setLang(l){
 document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 setLang(cur);
 
-document.getElementById("profileForm").addEventListener("submit",e=>{
+let authedUser=null;
+window.getAuthedProfile().then(({user,profile})=>{
+  if(!user){location.href="auth.html";return}
+  authedUser=user;
+  if(profile&&profile.onboarding_completed&&profile.first_name){
+    location.href="dashboard.html";
+  }
+}).catch(()=>{});
+
+document.getElementById("profileForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if(btn.disabled)return;
-  localStorage.setItem("user_firstName",fn.value.trim());
-  localStorage.setItem("user_phone",selected[1]+" "+ph.value.trim());
-  location.href="dashboard.html";
+  const firstNameVal=fn.value.trim();
+  const fullPhone=selected[1]+" "+ph.value.trim();
+  btn.disabled=true;
+  try{
+    if(!authedUser){
+      const {user}=await window.getAuthedProfile();
+      authedUser=user;
+    }
+    if(!authedUser){location.href="auth.html";return}
+    const {error}=await window.sb
+      .from("profiles")
+      .update({
+        first_name:firstNameVal,
+        phone:fullPhone,
+        country_iso:selected[0],
+        locale:cur,
+        onboarding_completed:true
+      })
+      .eq("id",authedUser.id);
+    if(error) throw error;
+    localStorage.setItem("user_firstName",firstNameVal);
+    localStorage.setItem("user_phone",fullPhone);
+    location.href="dashboard.html";
+  }catch{
+    msg.textContent=cur==="fr"?"Impossible d'enregistrer ton profil pour le moment.":"Could not save your profile right now.";
+    msg.classList.add("show");
+    btn.disabled=false;
+  }
 });
 </script>
 </body>

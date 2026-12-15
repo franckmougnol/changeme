@@ -46,9 +46,9 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 
 
 form{display:flex;flex-direction:column;gap:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-input[type=email]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#ffffff;color:var(--fg);font:inherit;font-size:.95rem;outline:none;transition:.2s}
-input[type=email]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(124,92,255,.15)}
-input[type=email]::placeholder{color:#b4b4c2}
+input[type=email],input[type=password]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#ffffff;color:var(--fg);font:inherit;font-size:.95rem;outline:none;transition:.2s}
+input[type=email]:focus,input[type=password]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(124,92,255,.15)}
+input[type=email]::placeholder,input[type=password]::placeholder{color:#b4b4c2}
 
 .btn{width:100%;padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:#f4f4f8;color:var(--mut);font:inherit;font-size:.94rem;font-weight:500;cursor:pointer;transition:.2s}
 .btn:hover{background:#ebebf2;color:var(--fg);border-color:#d8d8e6}
@@ -116,6 +116,8 @@ input[type=email]::placeholder{color:#b4b4c2}
   </section>
 </main>
 
+<script src="vendor/supabase.min.js"></script>
+<script src="supabase-client.js"></script>
 <script>
 const T={
   fr:{
@@ -127,6 +129,11 @@ const T={
     or:"ou",
     emailLabel:"Adresse email",
     placeholder:"nom@exemple.com",
+    pwdLabel:"Mot de passe",
+    pwdPh:"Mot de passe (6 caractères min.)",
+    pwdErr:"Le mot de passe doit contenir au moins 6 caractères.",
+    authErr:"Email ou mot de passe incorrect.",
+    confirmErr:"Désactive 'Confirm email' dans Supabase Auth pour la connexion immédiate.",
     emailBtn:"Connexion par email",
     legalPrefix:"En continuant, vous acceptez nos",
     terms:"Conditions d'utilisation",
@@ -145,6 +152,11 @@ const T={
     or:"or",
     emailLabel:"Email address",
     placeholder:"name@example.com",
+    pwdLabel:"Password",
+    pwdPh:"Password (6+ characters)",
+    pwdErr:"Password must be at least 6 characters.",
+    authErr:"Invalid email or password.",
+    confirmErr:"Disable 'Confirm email' in Supabase Auth for instant sign-in.",
     emailBtn:"Sign in with email",
     legalPrefix:"By continuing, you agree to our",
     terms:"Terms of Service",
@@ -171,13 +183,77 @@ setLang(cur);
 const msg=document.getElementById('msg');
 function show(text,ok){msg.textContent=text;msg.className='msg show '+(ok?'ok':'err')}
 
-document.getElementById('googleBtn').onclick=()=>{location.href='welcome.html'};
-document.getElementById('emailForm').onsubmit=e=>{
+const gBtn=document.getElementById('googleBtn');
+const eForm=document.getElementById('emailForm');
+const eSubmit=eForm.querySelector('button[type="submit"]');
+
+let routing=false;
+async function routeAfterLogin(knownUser){
+  if(routing)return;
+  let user=knownUser||null, profile=null;
+  if(!user){
+    const res=await window.getAuthedProfile();
+    user=res.user; profile=res.profile;
+  }else{
+    const {data}=await window.sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+    profile=data;
+  }
+  if(!user)return;
+  routing=true;
+  show(cur==='fr'?'Connexion réussie, redirection…':'Signed in, redirecting…',true);
+  if(profile&&profile.first_name) localStorage.setItem('user_firstName',profile.first_name);
+  if(profile&&profile.phone) localStorage.setItem('user_phone',profile.phone);
+  if(profile&&profile.avatar_url) localStorage.setItem('user_avatar',profile.avatar_url);
+  location.href=(profile&&profile.onboarding_completed)?'dashboard.html':'welcome.html';
+}
+
+// Affiche une éventuelle erreur renvoyée dans l'URL par Google/Supabase OAuth
+const urlParams=new URLSearchParams(location.search);
+const hashParams=new URLSearchParams(location.hash.replace(/^#/,''));
+const oauthErr=urlParams.get('error_description')||hashParams.get('error_description')||urlParams.get('error')||hashParams.get('error');
+if(oauthErr){show(decodeURIComponent(oauthErr.replace(/\+/g,' ')),false)}
+
+// Écoute le retour OAuth Google (hash / PKCE) dès que la session est prête
+window.sb.auth.onAuthStateChange((event,session)=>{
+  if(session&&session.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION')){
+    routeAfterLogin(session.user).catch(err=>show(err.message||'Erreur de redirection',false));
+  }
+});
+
+// Redirige aussi si une session Supabase existe déjà
+routeAfterLogin().catch(()=>{});
+
+gBtn.onclick=async()=>{
+  gBtn.disabled=true;
+  const {error}=await window.sb.auth.signInWithOAuth({
+    provider:'google',
+    options:{
+      redirectTo:location.origin+'/auth.html',
+      queryParams:{prompt:'select_account'}
+    }
+  });
+  if(error){
+    gBtn.disabled=false;
+    show(T[cur].googleMsg,false);
+  }
+};
+
+eForm.onsubmit=async e=>{
   e.preventDefault();
   const v=document.getElementById('email').value.trim();
   if(!v||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){show(T[cur].emailErr,false);return}
-  localStorage.setItem('user_email',v);
-  location.href='welcome.html';
+  eSubmit.disabled=true;
+  const orig=eSubmit.textContent;
+  eSubmit.textContent=cur==='fr'?'Connexion…':'Signing in…';
+  try{
+    const res=await window.instantEmailSignIn(v);
+    localStorage.setItem('user_email',v);
+    await routeAfterLogin(res.user);
+  }catch{
+    show(cur==='fr'?'Impossible de se connecter pour le moment.':'Could not sign in right now.',false);
+    eSubmit.disabled=false;
+    eSubmit.textContent=orig;
+  }
 };
 </script>
 </body>

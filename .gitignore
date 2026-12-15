@@ -1,0 +1,25 @@
+# Secrets & environment variables
+.env
+.env.local
+.env.development
+.env.development.local
+.env.production
+.env.production.local
+.env*.local
+*.pem
+*.key
+
+# Local dev server script
+serve.ps1
+
+# Dependencies & build artifacts (if Node/Next.js added later)
+node_modules/
+.next/
+dist/
+.vercel/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

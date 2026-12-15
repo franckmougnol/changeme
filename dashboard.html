@@ -97,13 +97,26 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
 .sec-label{font-size:.92rem;font-weight:700;color:var(--fg);margin-bottom:-8px;padding-left:2px;display:flex;align-items:center;justify-content:space-between}
 .sec-label span:last-child{font-size:.8rem;font-weight:500;color:var(--mut)}
 
-.vprev{display:none;width:100%;flex-direction:column;align-items:center;gap:10px}
+.vprev{display:none;width:100%;flex-direction:column;align-items:center;gap:8px}
 .vprev.show{display:flex}
-.vprev-box{position:relative;width:min(100%,190px);border-radius:14px;overflow:hidden;background:#14141a;box-shadow:0 10px 26px rgba(20,20,40,.16)}
+.vprev-box{position:relative;width:min(100%,265px);border-radius:18px;overflow:hidden;background:#14141a;box-shadow:0 14px 32px rgba(20,20,40,.22)}
 .vprev-box video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
-.rm{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(20,20,26,.72);color:#fff;font-size:1.05rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+.rm{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(14,14,20,.72);backdrop-filter:blur(6px);color:#fff;font-size:1.1rem;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:5}
 .rm:hover{background:#ef4444}
-.vmeta{font-size:.82rem;color:var(--mut);font-weight:500}
+.vmeta{font-size:.8rem;color:var(--mut);font-weight:500}
+
+/* Barre de découpe directement superposée sur la vidéo */
+.vtrim{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:28px 12px 11px;background:linear-gradient(to bottom,transparent,rgba(10,10,18,.82) 38%,rgba(10,10,18,.94));display:flex;flex-direction:column;gap:6px;cursor:default}
+.vtrim-head{display:flex;align-items:center;justify-content:space-between;font-size:.74rem;font-weight:600;color:rgba(255,255,255,.92)}
+.vtrim-pill{background:var(--acc);color:#ffffff;padding:2px 9px;border-radius:999px;font-size:.74rem;font-weight:700;box-shadow:0 2px 8px rgba(124,92,255,.45)}
+.timeline{position:relative;height:28px;display:flex;align-items:center;user-select:none}
+.tl-bg{position:absolute;left:0;right:0;height:8px;border-radius:999px;background:rgba(255,255,255,.26)}
+.tl-sel{position:absolute;height:8px;border-radius:999px;background:linear-gradient(90deg,#a78bfa,#7c5cff);box-shadow:0 0 10px rgba(124,92,255,.65)}
+.tl-head{position:absolute;width:2.5px;height:22px;border-radius:2px;background:#ffffff;pointer-events:none;transform:translateX(-1.25px);z-index:2;box-shadow:0 0 6px rgba(0,0,0,.5)}
+.tl-range{position:absolute;left:0;top:0;width:100%;height:28px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;z-index:3}
+.tl-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;pointer-events:auto;width:16px;height:24px;border-radius:5px;background:#ffffff;border:2.5px solid var(--acc);box-shadow:0 2px 10px rgba(0,0,0,.45);cursor:ew-resize}
+.tl-range::-moz-range-thumb{pointer-events:auto;width:16px;height:24px;border-radius:5px;background:#ffffff;border:2.5px solid var(--acc);box-shadow:0 2px 10px rgba(0,0,0,.45);cursor:ew-resize}
+.vtrim-times{display:flex;align-items:center;justify-content:space-between;font-size:.72rem;color:rgba(255,255,255,.82);font-variant-numeric:tabular-nums}
 
 .iprev{display:none;width:100%;flex-wrap:wrap;gap:10px;justify-content:center}
 .iprev.show{display:flex}
@@ -120,15 +133,23 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
 .preset:hover,.preset.sel{border-color:var(--acc);transform:translateY(-2px)}
 .preset video{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;pointer-events:none}
 
-.opts{display:none;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px;flex-direction:column;gap:12px}
-.opts.show{display:flex}
+.opts{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:15px 16px;flex-direction:column;gap:14px}
+.opts.hide{display:none}
 .opt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.opt-row label{font-size:.84rem;font-weight:600;color:var(--fg)}
+.opt-row label{font-size:.85rem;font-weight:700;color:var(--fg)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chips button{border:1px solid var(--line);background:#ffffff;color:var(--mut);font:inherit;font-size:.8rem;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer;transition:.15s}
-.chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.cost-bar{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--line);font-size:.84rem;color:var(--mut)}
-.cost-bar strong{color:var(--acc);font-size:.92rem}
+.chips button{border:1px solid var(--line);background:#ffffff;color:var(--mut);font:inherit;font-size:.8rem;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;transition:.15s}
+.chips button.on{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 4px 12px rgba(124,92,255,.28)}
+.trim-box{display:flex;flex-direction:column;gap:8px}
+.trim-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.trim-badge{font-size:.82rem;font-weight:700;color:var(--acc);background:#ede9ff;padding:2px 10px;border-radius:999px}
+.trim-range{width:100%;accent-color:var(--acc);cursor:pointer;height:6px}
+.trim-scale{display:flex;justify-content:space-between;font-size:.74rem;color:var(--mut)}
+.trim-note{font-size:.76rem;color:var(--mut)}
+.cost-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:11px;border-top:1px solid var(--line);font-size:.85rem;color:var(--mut)}
+.cost-right{text-align:right;display:flex;flex-direction:column;gap:2px}
+.cost-bar strong{color:var(--acc);font-size:.98rem}
+.cost-sub{font-size:.75rem;color:var(--mut)}
 
 .gen-row{display:flex;align-items:center;gap:10px;margin-top:2px}
 .gen-btn{flex:1;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#cfc2ff,#dcd3ff);color:#4f35b8;font:inherit;font-size:1.02rem;font-weight:700;cursor:pointer;transition:.25s}
@@ -138,6 +159,18 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
 .cfg-btn{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer;display:grid;place-items:center;transition:.2s}
 .cfg-btn:hover,.cfg-btn.on{border-color:var(--acc);color:var(--acc);background:#f3f0ff}
 .cfg-btn svg{width:20px;height:20px}
+
+/* Rubrique Prompt */
+.prompt-box{display:flex;flex-direction:column;gap:7px}
+.prompt-label{font-size:.86rem;font-weight:700;color:var(--fg);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.prompt-label span.phint{font-size:.78rem;font-weight:500;color:var(--mut)}
+.prompt-input{width:100%;min-height:76px;max-height:180px;resize:vertical;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fafafd;color:var(--fg);font:inherit;font-size:.88rem;line-height:1.45;outline:none;transition:.2s}
+.prompt-input:focus{border-color:var(--acc);background:#ffffff;box-shadow:0 0 0 3px rgba(124,92,255,.12)}
+.prompt-input::placeholder{color:#9a9ab0}
+
+/* Barre logos paiements sous le bouton Générer */
+.gen-pay{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:2px}
+.gen-pay-note{font-size:.74rem;color:var(--mut);font-weight:500;text-align:center}
 
 .toast{display:none;padding:11px 14px;border-radius:12px;font-size:.86rem;text-align:center;font-weight:500}
 .toast.show{display:block}
@@ -159,6 +192,9 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
 .cr-status{position:absolute;top:10px;left:10px;padding:4px 9px;border-radius:999px;font-size:.72rem;font-weight:700;backdrop-filter:blur(8px)}
 .cr-status.done{background:rgba(16,185,129,.88);color:#fff}
 .cr-status.proc{background:rgba(124,92,255,.92);color:#fff}
+.cr-status.fail{background:rgba(239,68,68,.92);color:#fff}
+.cr-status.canc{background:rgba(100,100,115,.88);color:#fff}
+.cr-err{font-size:.73rem;color:#b91c1c;line-height:1.35}
 .cr-res{position:absolute;top:10px;right:10px;padding:3px 7px;border-radius:7px;background:rgba(20,20,26,.7);color:#fff;font-size:.7rem;font-weight:700}
 .cr-body{padding:11px 12px;display:flex;flex-direction:column;gap:8px}
 .cr-title{font-size:.86rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -298,13 +334,31 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 8v8H5V8h10m1-2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4V7a1 1 0 0 0-1-1z"/></svg>
         </div>
         <h3 data-i="vTitle">Importer une vidéo de référence</h3>
-        <div class="hint" data-i="vHint">Durée de la vidéo : 4 à 30 secondes (MP4, MOV, WebM)</div>
+        <div class="hint" data-i="vHint">Durée de la vidéo : 4 à 15 secondes • audio conservé (MP4, MOV, WebM)</div>
       </div>
 
       <div class="vprev" id="vPrev">
         <div class="vprev-box">
           <video id="vPlayer" muted loop playsinline autoplay></video>
           <button type="button" class="rm" id="vRemove" aria-label="Retirer la vidéo">×</button>
+          <div class="vtrim" id="vTrim">
+            <div class="vtrim-head">
+              <span data-i="trimTitle">Couper / choisir le passage</span>
+              <span class="vtrim-pill" id="durBadge">5s</span>
+            </div>
+            <div class="timeline" id="timeline">
+              <div class="tl-bg"></div>
+              <div class="tl-sel" id="tlSel"></div>
+              <div class="tl-head" id="tlHead"></div>
+              <input type="range" id="startRange" class="tl-range" min="0" max="15" step="0.5" value="0" aria-label="Début">
+              <input type="range" id="endRange" class="tl-range" min="0" max="15" step="0.5" value="5" aria-label="Fin">
+            </div>
+            <div class="vtrim-times">
+              <span id="tStartLbl">0:00</span>
+              <span id="durOrigInfo"></span>
+              <span id="tEndLbl">0:05</span>
+            </div>
+          </div>
         </div>
         <div class="vmeta" id="vMeta"></div>
       </div>
@@ -329,28 +383,33 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
       <div class="iprev" id="iPrev"></div>
     </div>
 
+    <div class="prompt-box">
+      <label class="prompt-label" for="promptInput">
+        <span data-i="promptLbl">Prompt</span>
+        <span class="phint" data-i="promptSub">(dis ce que tu veux changer)</span>
+      </label>
+      <textarea id="promptInput" class="prompt-input" rows="2" maxlength="2000" placeholder="Ex : Remplace la personne dans la vidéo par le personnage de ma photo…"></textarea>
+    </div>
+
     <div class="opts" id="optsPanel">
       <div class="opt-row">
-        <label data-i="optRes">Qualité</label>
+        <label data-i="optRes">Qualité vidéo</label>
         <div class="chips" id="resChips">
-          <button type="button" data-res="480p" data-m="1">480p</button>
+          <button type="button" data-res="480p" data-m="1">480p Éco</button>
           <button type="button" class="on" data-res="720p" data-m="3">720p HD</button>
-          <button type="button" data-res="1080p" data-m="7">1080p</button>
+          <button type="button" data-res="1080p" data-m="7">1080p Full HD</button>
         </div>
       </div>
-      <div class="opt-row">
-        <label data-i="optDur">Durée</label>
-        <div class="chips" id="durChips">
-          <button type="button" class="on" data-dur="5">5s</button>
-          <button type="button" data-dur="10">10s</button>
-          <button type="button" data-dur="15">15s</button>
-          <button type="button" data-dur="20">20s</button>
-          <button type="button" data-dur="30">30s</button>
-        </div>
-      </div>
+
       <div class="cost-bar">
-        <span data-i="costLbl">Coût estimé</span>
-        <strong id="costVal">3 crédits (4 500 FCFA)</strong>
+        <div>
+          <span data-i="costLbl">Prix à payer</span>
+          <div class="cost-sub" id="durSummary"></div>
+        </div>
+        <div class="cost-right">
+          <strong id="costVal">3 crédits (4 500 FCFA)</strong>
+          <span class="cost-sub" id="costSub"></span>
+        </div>
       </div>
     </div>
 
@@ -362,6 +421,37 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
       <button type="button" class="cfg-btn" id="cfgBtn" aria-label="Paramètres" aria-expanded="false" title="Qualité et durée">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="#ffffff"/><circle cx="15" cy="17" r="2.2" fill="#ffffff"/></svg>
       </button>
+    </div>
+
+    <div class="gen-pay" aria-label="Moyens de paiement acceptés">
+      <div class="pay-logos">
+        <span class="pay-badge">
+          <svg viewBox="0 0 36 24" aria-hidden="true">
+            <rect width="36" height="24" rx="4" fill="#FF7900"/>
+            <path d="M7 11h11l-2.5-2.5M29 15H18l2.5 2.5" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="6" y="18.5" width="24" height="2.2" rx="1" fill="#111111"/>
+          </svg>
+          <span>Orange Money</span>
+        </span>
+        <span class="pay-badge">
+          <svg viewBox="0 0 36 24" aria-hidden="true">
+            <rect width="36" height="24" rx="4" fill="#FFCC00"/>
+            <ellipse cx="18" cy="12" rx="14" ry="8.5" fill="#004F71"/>
+            <text x="18" y="15" text-anchor="middle" fill="#FFCC00" font-family="Arial,sans-serif" font-weight="900" font-size="8.5">MTN</text>
+          </svg>
+          <span>MTN Money</span>
+        </span>
+        <span class="pay-badge">
+          <svg viewBox="0 0 36 24" aria-hidden="true">
+            <rect width="36" height="24" rx="4" fill="#1A1F71"/>
+            <rect x="0" y="5" width="36" height="4" fill="#0f134d"/>
+            <circle cx="23" cy="15.5" r="4.2" fill="#EB001B"/>
+            <circle cx="27.5" cy="15.5" r="4.2" fill="#F79E1B" fill-opacity=".92"/>
+            <rect x="4" y="13.5" width="9" height="4" rx="1.2" fill="#E2E8F0"/>
+          </svg>
+          <span data-i="payCard">Carte bancaire</span>
+        </span>
+      </div>
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -440,27 +530,31 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
   </div>
 </div>
 
+<script src="vendor/supabase.min.js"></script>
+<script src="supabase-client.js"></script>
 <script>
+let cur=localStorage.getItem("lang")==="en"?"en":"fr";
+let authedUser=null;
 let rawName=(localStorage.getItem("user_firstName")||"").trim();
 let firstName=rawName?rawName.charAt(0).toUpperCase()+rawName.slice(1):"";
 let userPhone=(localStorage.getItem("user_phone")||"").trim();
+let userEmail=(localStorage.getItem("user_email")||"").trim();
 let userAvatar=localStorage.getItem("user_avatar")||"avatars/2.jpg";
+
+let credits=0, creditRefFcfa=1500, blockSeconds=5;
+let res="720p", mult=3, dur=5, mode="character";
+let selectedVideo=null; // {url, name, file}
+let selectedImages=[];  // [{url, name, file}]
+let filter="all";
+let creations=[];
 
 function syncProfileUI(){
   ["profileImg","dropImg","modalAvatar"].forEach(id=>document.getElementById(id).src=userAvatar);
   document.getElementById("userName").textContent=firstName||T[cur].fallbackName;
   document.getElementById("dropName").textContent=firstName||T[cur].fallbackName;
-  document.getElementById("dropSub").textContent=userPhone||localStorage.getItem("user_email")||"ChangeMe";
+  document.getElementById("dropSub").textContent=userPhone||userEmail||"ChangeMe";
+  document.getElementById("creditVal").textContent=credits;
 }
-
-let credits=0, res="720p", mult=3, dur=5, mode="character";
-let selectedVideo=null;
-let selectedImages=[];
-let filter="all";
-let creations=[
-  {id:1,title:"Look été — Vidéo tendance",src:"media/welcome-1.mp4",res:"720p",dur:"10s",status:"done",date:"Aujourd'hui"},
-  {id:2,title:"Présentation montre",src:"media/welcome-3.mp4",res:"1080p",dur:"5s",status:"done",date:"Hier"}
-];
 
 const videoZone=document.getElementById("videoZone");
 const videoInput=document.getElementById("videoInput");
@@ -501,40 +595,147 @@ document.getElementById("menuCreations").onclick=()=>{
   tabCreations.classList.add("on");tabStudio.classList.remove("on");
   document.getElementById("creations").scrollIntoView({behavior:"smooth"});
 };
-document.getElementById("menuLogout").onclick=()=>{
+document.getElementById("menuLogout").onclick=async()=>{
+  await window.sb.auth.signOut().catch(()=>{});
   localStorage.removeItem("user_firstName");
   localStorage.removeItem("user_phone");
   localStorage.removeItem("user_email");
+  localStorage.removeItem("user_avatar");
   location.href="auth.html";
 };
 
-/* Modale Profil */
+/* Modale Profil (sauvegarde Supabase + Storage avatars) */
 document.getElementById("changeAvatarBtn").onclick=()=>document.getElementById("avatarFile").click();
-document.getElementById("avatarFile").onchange=e=>{
+document.getElementById("avatarFile").onchange=async e=>{
   const f=e.target.files[0];
-  if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{userAvatar=r.result;try{localStorage.setItem("user_avatar",userAvatar)}catch{};syncProfileUI()};
-  r.readAsDataURL(f);
+  if(!f||!authedUser)return;
+  const ext=(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const path=`${authedUser.id}/avatar.${ext}`;
+  const {error:upErr}=await window.sb.storage.from("avatars").upload(path,f,{upsert:true,contentType:f.type});
+  if(upErr){showToast(cur==="fr"?"Impossible d'envoyer la photo.":"Could not upload photo.",false);return}
+  const {data:pub}=window.sb.storage.from("avatars").getPublicUrl(path);
+  const url=pub.publicUrl+"?t="+Date.now();
+  await window.sb.from("profiles").update({avatar_url:url}).eq("id",authedUser.id);
+  userAvatar=url;
+  localStorage.setItem("user_avatar",url);
+  syncProfileUI();
 };
-document.getElementById("saveProfBtn").onclick=()=>{
+document.getElementById("saveProfBtn").onclick=async()=>{
   const n=document.getElementById("profName").value.trim();
   const p=document.getElementById("profPhone").value.trim();
-  if(n){firstName=n.charAt(0).toUpperCase()+n.slice(1);localStorage.setItem("user_firstName",firstName)}
-  userPhone=p;localStorage.setItem("user_phone",p);
+  if(n) firstName=n.charAt(0).toUpperCase()+n.slice(1);
+  userPhone=p;
+  if(authedUser){
+    const {error}=await window.sb.from("profiles").update({first_name:firstName,phone:userPhone}).eq("id",authedUser.id);
+    if(error){showToast(cur==="fr"?"Impossible d'enregistrer le profil.":"Could not save profile.",false);return}
+  }
+  localStorage.setItem("user_firstName",firstName);
+  localStorage.setItem("user_phone",userPhone);
   syncProfileUI();
   document.getElementById("profileModal").classList.remove("open");
 };
 
-/* Modale Recharge crédits */
+/* Modale Recharge crédits (connectée à SasPay via Edge Functions) */
 document.getElementById("rechargeBtn").onclick=()=>document.getElementById("creditModal").classList.add("open");
-document.querySelectorAll(".pack").forEach(p=>p.onclick=()=>{
-  const add=Number(p.dataset.add);
-  credits+=add;
-  document.getElementById("creditVal").textContent=credits;
-  document.getElementById("creditModal").classList.remove("open");
-  showToast(T[cur].recharged.replace("{x}",add),true);
-});
+function bindPackClicks(){
+  document.querySelectorAll(".pack").forEach(p=>p.onclick=async()=>{
+    const slug=p.dataset.slug;
+    if(!slug||!authedUser)return;
+    document.querySelectorAll(".pack").forEach(x=>x.disabled=true);
+    try{
+      const {data:{session}}=await window.sb.auth.getSession();
+      const r=await fetch(window.SB_URL+"/functions/v1/saspay-checkout",{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "apikey":window.SB_KEY,
+          "Authorization":"Bearer "+(session?.access_token||"")
+        },
+        body:JSON.stringify({pack_slug:slug,return_origin:location.origin})
+      });
+      const out=await r.json().catch(()=>({}));
+      if(r.ok&&out.checkout_url){
+        location.href=out.checkout_url;
+        return;
+      }
+      document.getElementById("creditModal").classList.remove("open");
+      if(r.status===503||out.error==="PAYMENT_NOT_CONFIGURED"){
+        showToast(cur==="fr"?"Ajoute ta clé SASPAY_API_KEY dans Supabase pour activer le paiement SasPay.":"Add your SASPAY_API_KEY secret in Supabase to enable SasPay checkout.",false);
+      }else{
+        showToast(out.error||(cur==="fr"?"Impossible d'ouvrir le paiement SasPay.":"Could not start SasPay checkout."),false);
+      }
+    }catch{
+      document.getElementById("creditModal").classList.remove("open");
+      showToast(cur==="fr"?"Erreur réseau lors de la connexion à SasPay.":"Network error starting SasPay checkout.",false);
+    }finally{
+      document.querySelectorAll(".pack").forEach(x=>x.disabled=false);
+    }
+  });
+}
+bindPackClicks();
+
+async function launchJobAfterPayment(jobId){
+  if(!jobId||!authedUser)return;
+  showToast(cur==="fr"?"Paiement confirmé ! Lancement automatique de la génération IA…":"Payment confirmed! Launching AI generation automatically…",true);
+  try{
+    const {data:{session}}=await window.sb.auth.getSession();
+    const r=await fetch(window.SB_URL+"/functions/v1/generate-video",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":window.SB_KEY,
+        "Authorization":"Bearer "+(session?.access_token||"")
+      },
+      body:JSON.stringify({job_id:jobId})
+    });
+    const out=await r.json().catch(()=>({}));
+    if(typeof out.credits_balance==="number"){credits=out.credits_balance;syncProfileUI();updateCost()}
+    await loadCreations();
+    document.getElementById("creations").scrollIntoView({behavior:"smooth"});
+    if(r.ok){
+      showToast(cur==="fr"?"Génération IA lancée automatiquement ! Ta vidéo arrive dans « Mes créations ».":"AI generation started automatically! Your video will appear in “My creations”.",true);
+      schedulePolling();
+    }else{
+      showToast(out.error||(cur==="fr"?"Paiement validé, mais erreur lors du lancement IA.":"Payment confirmed, but AI launch failed."),false);
+    }
+  }catch{
+    showToast(cur==="fr"?"Erreur réseau lors du lancement automatique de l'IA.":"Network error starting AI generation.",false);
+  }
+}
+
+async function verifyReturningPayment(paymentId, returnJobId="", attempt=0){
+  if(!paymentId||!authedUser)return;
+  try{
+    const {data:{session}}=await window.sb.auth.getSession();
+    const r=await fetch(window.SB_URL+"/functions/v1/saspay-verify",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":window.SB_KEY,
+        "Authorization":"Bearer "+(session?.access_token||"")
+      },
+      body:JSON.stringify({payment_id:paymentId})
+    });
+    if(r.status===429&&attempt<4){setTimeout(()=>verifyReturningPayment(paymentId,returnJobId,attempt+1),5000);return}
+    const out=await r.json().catch(()=>({}));
+    if(out.status==="SUCCESS"){
+      if(typeof out.credits_balance==="number"){credits=out.credits_balance;syncProfileUI();updateCost()}
+      history.replaceState({},"",location.pathname);
+      const targetJobId=out.job_id||returnJobId;
+      if(targetJobId){
+        await launchJobAfterPayment(targetJobId);
+      }else{
+        showToast(cur==="fr"?"Paiement confirmé ! Tes crédits ont été ajoutés.":"Payment confirmed! Your credits have been added.",true);
+      }
+    }else if(out.status==="FAILED"||out.status==="CANCELLED"){
+      showToast(cur==="fr"?"Le paiement n'a pas abouti. Aucun crédit débité.":"Payment was not completed.",false);
+      history.replaceState({},"",location.pathname);
+    }else if(attempt<6){
+      showToast(cur==="fr"?"Vérification du paiement SasPay en cours…":"Verifying SasPay payment…",true);
+      setTimeout(()=>verifyReturningPayment(paymentId,returnJobId,attempt+1),4000);
+    }
+  }catch{}
+}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).classList.remove("open"));
 document.querySelectorAll(".modal-bg").forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove("open")});
 
@@ -555,12 +756,110 @@ function setMode(m){
 function updateModeCopy(){
   document.getElementById("imgTitle").textContent=mode==="character"?T[cur].iTitleChar:T[cur].iTitleObj;
   document.getElementById("imgHint").textContent=mode==="character"?T[cur].iHintChar:T[cur].iHintObj;
+  const pi=document.getElementById("promptInput");
+  if(pi) pi.placeholder=mode==="character"?T[cur].promptPhChar:T[cur].promptPhObj;
 }
 modeChar.onclick=()=>setMode("character");
 modeObj.onclick=()=>setMode("objects");
 
-function setVideo(url,name){
-  selectedVideo={url,name};
+let origDur=null, trimStart=0, trimEnd=5;
+const startRange=document.getElementById("startRange");
+const endRange=document.getElementById("endRange");
+const tlSel=document.getElementById("tlSel");
+const tlHead=document.getElementById("tlHead");
+const durBadge=document.getElementById("durBadge");
+const durOrigInfo=document.getElementById("durOrigInfo");
+const tStartLbl=document.getElementById("tStartLbl");
+const tEndLbl=document.getElementById("tEndLbl");
+
+function fmtTime(s){
+  const t=Math.max(0,Math.floor(s));
+  return Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+}
+
+function updateDurationUI(){
+  const maxD=origDur&&origDur>0?origDur:15;
+  const span=Math.max(4,Math.min(15,Math.round(trimEnd-trimStart)));
+  dur=span;
+  durBadge.textContent=span+"s";
+  tStartLbl.textContent=fmtTime(trimStart);
+  tEndLbl.textContent=fmtTime(trimEnd);
+  const leftPct=(trimStart/maxD)*100;
+  const widthPct=Math.max(2,((trimEnd-trimStart)/maxD)*100);
+  tlSel.style.left=leftPct+"%";
+  tlSel.style.width=widthPct+"%";
+  if(origDur){
+    durOrigInfo.textContent=cur==="fr"?`Total : ${Math.round(origDur)}s`:`Total: ${Math.round(origDur)}s`;
+  }else{
+    durOrigInfo.textContent="";
+  }
+  const sumEl=document.getElementById("durSummary");
+  if(sumEl){
+    sumEl.textContent=origDur
+      ?(cur==="fr"?`Passage : ${fmtTime(trimStart)} → ${fmtTime(trimEnd)} (${span}s)`:`Clip: ${fmtTime(trimStart)} → ${fmtTime(trimEnd)} (${span}s)`)
+      :(cur==="fr"?"Importe une vidéo pour calculer le prix exact":"Upload a video to calculate exact price");
+  }
+}
+
+document.getElementById("vTrim").onclick=e=>e.stopPropagation();
+
+startRange.addEventListener("input",()=>{
+  const maxD=origDur||15;
+  let s=Number(startRange.value);
+  if(trimEnd-s<4) s=Math.max(0,trimEnd-4);
+  if(trimEnd-s>15) trimEnd=Math.min(maxD,s+15);
+  trimStart=s;
+  startRange.value=String(trimStart);
+  endRange.value=String(trimEnd);
+  if(origDur) vPlayer.currentTime=trimStart;
+  updateDurationUI();
+  updateCost();
+});
+
+endRange.addEventListener("input",()=>{
+  const maxD=origDur||15;
+  let e=Number(endRange.value);
+  if(e-trimStart<4) e=Math.min(maxD,trimStart+4);
+  if(e-trimStart>15) trimStart=Math.max(0,e-15);
+  trimEnd=e;
+  startRange.value=String(trimStart);
+  endRange.value=String(trimEnd);
+  if(origDur) vPlayer.currentTime=Math.max(trimStart,trimEnd-1);
+  updateDurationUI();
+  updateCost();
+});
+
+vPlayer.onloadedmetadata=()=>{
+  const raw=vPlayer.duration;
+  if(!Number.isFinite(raw)||raw<=0)return;
+  origDur=raw;
+  if(raw<4){
+    showToast(cur==="fr"?"Ta vidéo dure moins de 4 secondes (minimum requis : 4s).":"Video is under 4 seconds (minimum 4s required).",false);
+  }
+  const maxVal=Number(raw.toFixed(1));
+  startRange.min="0"; startRange.max=String(maxVal);
+  endRange.min="0";   endRange.max=String(maxVal);
+  trimStart=0;
+  trimEnd=Math.min(15,raw);
+  startRange.value="0";
+  endRange.value=String(trimEnd);
+  if(selectedVideo) vMeta.textContent=`${selectedVideo.name} • ${Math.round(raw)}s`;
+  optsPanel.classList.remove("hide");
+  updateDurationUI();
+  updateCost();
+};
+
+vPlayer.ontimeupdate=()=>{
+  if(!origDur)return;
+  if(vPlayer.currentTime<trimStart||vPlayer.currentTime>=trimEnd){
+    vPlayer.currentTime=trimStart;
+  }
+  tlHead.style.left=Math.min(100,Math.max(0,(vPlayer.currentTime/origDur)*100))+"%";
+};
+
+function setVideo(url,name,file){
+  selectedVideo={url,name,file};
+  origDur=null;trimStart=0;trimEnd=5;
   vPlayer.src=url;
   vMeta.textContent=name;
   vEmpty.style.display="none";
@@ -570,25 +869,28 @@ function setVideo(url,name){
 document.getElementById("vRemove").onclick=e=>{
   e.stopPropagation();
   selectedVideo=null;
+  origDur=null;trimStart=0;trimEnd=5;dur=5;
   vPlayer.removeAttribute("src");
   vPrev.classList.remove("show");
   vEmpty.style.display="flex";
   videoInput.value="";
+  updateDurationUI();
+  updateCost();
   updateGenState();
 };
 videoZone.onclick=e=>{
-  if(e.target.closest("#vRemove"))return;
+  if(e.target.closest("#vRemove")||e.target.closest("#vTrim"))return;
   videoInput.click();
 };
 videoInput.onchange=()=>{
   const f=videoInput.files[0];
-  if(f) setVideo(URL.createObjectURL(f),f.name);
+  if(f) setVideo(URL.createObjectURL(f),f.name,f);
 };
 ["dragover","dragenter"].forEach(ev=>videoZone.addEventListener(ev,e=>{e.preventDefault();videoZone.classList.add("drag")}));
 ["dragleave","drop"].forEach(ev=>videoZone.addEventListener(ev,e=>{e.preventDefault();videoZone.classList.remove("drag")}));
 videoZone.addEventListener("drop",e=>{
   const f=e.dataTransfer.files[0];
-  if(f&&f.type.startsWith("video/")) setVideo(URL.createObjectURL(f),f.name);
+  if(f&&f.type.startsWith("video/")) setVideo(URL.createObjectURL(f),f.name,f);
 });
 
 /* Images */
@@ -616,7 +918,7 @@ function renderImages(){
 function addImageFiles(files){
   for(const f of files){
     if(selectedImages.length>=8)break;
-    if(f.type.startsWith("image/")) selectedImages.push({url:URL.createObjectURL(f),name:f.name});
+    if(f.type.startsWith("image/")) selectedImages.push({url:URL.createObjectURL(f),name:f.name,file:f});
   }
   renderImages();
 }
@@ -629,26 +931,36 @@ imgInput.onchange=()=>{addImageFiles(imgInput.files);imgInput.value=""};
 ["dragleave","drop"].forEach(ev=>imgZone.addEventListener(ev,e=>{e.preventDefault();imgZone.classList.remove("drag")}));
 imgZone.addEventListener("drop",e=>addImageFiles(e.dataTransfer.files));
 
-/* Options & calcul crédits */
+/* Options & calcul crédits en direct */
+cfgBtn.classList.add("on");
+cfgBtn.setAttribute("aria-expanded","true");
 cfgBtn.onclick=()=>{
-  const open=optsPanel.classList.toggle("show");
-  cfgBtn.classList.toggle("on",open);
-  cfgBtn.setAttribute("aria-expanded",String(open));
+  const hidden=optsPanel.classList.toggle("hide");
+  cfgBtn.classList.toggle("on",!hidden);
+  cfgBtn.setAttribute("aria-expanded",String(!hidden));
 };
 function updateCost(){
-  const c=Math.ceil(dur/5)*mult;
-  const fcfa=(c*1500).toLocaleString("fr-FR");
+  const c=Math.ceil(dur/blockSeconds)*mult;
+  const fcfa=(c*creditRefFcfa).toLocaleString("fr-FR");
   document.getElementById("costVal").textContent=cur==="fr"?`${c} crédit${c>1?"s":""} (${fcfa} FCFA)`:`${c} credit${c>1?"s":""} (${fcfa} FCFA)`;
+  const subEl=document.getElementById("costSub");
+  if(subEl){
+    if(credits>=c){
+      const rem=credits-c;
+      subEl.textContent=cur==="fr"?`Solde après : ${rem} crédit${rem>1?"s":""}`:`Balance after: ${rem} credit${rem>1?"s":""}`;
+    }else{
+      const miss=c-credits;
+      const missFcfa=(miss*creditRefFcfa).toLocaleString("fr-FR");
+      subEl.textContent=cur==="fr"?`Paiement direct SasPay : ${missFcfa} FCFA (${miss} crédit${miss>1?"s":""})`:`Direct SasPay checkout: ${missFcfa} FCFA (${miss} credit${miss>1?"s":""})`;
+    }
+  }
   return c;
 }
 document.getElementById("resChips").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#resChips button").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");res=b.dataset.res;mult=Number(b.dataset.m);updateCost();
 });
-document.getElementById("durChips").querySelectorAll("button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("#durChips button").forEach(x=>x.classList.remove("on"));
-  b.classList.add("on");dur=Number(b.dataset.dur);updateCost();
-});
+updateDurationUI();
 
 function updateGenState(){
   genBtn.classList.toggle("ready",Boolean(selectedVideo&&selectedImages.length>0));
@@ -658,35 +970,178 @@ function showToast(text,ok=true){
   toast.className="toast show "+(ok?"ok":"err");
 }
 
-genBtn.onclick=()=>{
-  if(!selectedVideo){showToast(T[cur].needVid,false);return}
+function safeName(name){return (name||"file").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-60)}
+
+async function uploadToStorage(file,assetType){
+  const path=`${authedUser.id}/${Date.now()}-${Math.random().toString(36).slice(2,6)}-${safeName(file.name)}`;
+  const {error:upErr}=await window.sb.storage.from("uploads").upload(path,file,{contentType:file.type});
+  if(upErr) throw upErr;
+  const {data:asset,error:dbErr}=await window.sb.from("media_assets").insert({
+    user_id:authedUser.id,
+    asset_type:assetType,
+    bucket:"uploads",
+    storage_path:path,
+    file_name:file.name,
+    mime_type:file.type||"application/octet-stream",
+    size_bytes:file.size
+  }).select("id").single();
+  if(dbErr) throw dbErr;
+  return asset.id;
+}
+
+let pollTimer=null, pollDelay=6000, submitting=false;
+function schedulePolling(reset=true){
+  if(pollTimer){clearTimeout(pollTimer);pollTimer=null}
+  if(reset) pollDelay=6000;
+  const active=creations.filter(c=>c.rawStatus==="processing");
+  if(!active.length)return;
+  pollTimer=setTimeout(async()=>{
+    const running=creations.filter(c=>c.rawStatus==="processing");
+    if(!running.length){pollTimer=null;return}
+    let changed=false, rateLimited=false;
+    for(const item of running){
+      const {data,error}=await window.sb.functions.invoke("poll-video",{body:{job_id:item.id}}).catch(()=>({data:null,error:true}));
+      if(data&&data.rate_limited) rateLimited=true;
+      if(data&&(data.status==="succeeded"||data.status==="failed"||data.status==="cancelled")){
+        changed=true;
+        if(typeof data.credits_balance==="number"){credits=data.credits_balance;syncProfileUI();updateCost()}
+        showToast(
+          data.status==="succeeded"
+            ?(cur==="fr"?"Ta vidéo est prête dans « Mes créations » !":"Your video is ready in “My creations”!")
+            :data.status==="cancelled"
+              ?(cur==="fr"?"Génération annulée. Crédits remboursés.":"Generation canceled. Credits refunded.")
+              :(cur==="fr"?"Échec de la génération. Crédits remboursés.":"Generation failed. Credits refunded."),
+          data.status==="succeeded"
+        );
+      }
+    }
+    if(changed){await loadCreations();return}
+    pollDelay=Math.min(20000,Math.round(pollDelay*(rateLimited?1.8:1.35)));
+    schedulePolling(false);
+  },pollDelay);
+}
+
+genBtn.onclick=async()=>{
+  if(submitting)return;
+  if(!authedUser){location.href="auth.html";return}
+  if(!selectedVideo||!selectedVideo.file){showToast(T[cur].needVid,false);return}
   if(!selectedImages.length){showToast(T[cur].needImg,false);return}
-  const cost=updateCost();
-  if(credits<cost){
-    showToast(T[cur].noCred.replace("{x}",cost-credits),false);
-    document.getElementById("creditModal").classList.add("open");
-    return;
+  submitting=true;
+  genBtn.disabled=true;
+  const labelEl=genBtn.querySelector("span");
+  const origLabel=labelEl.textContent;
+  labelEl.textContent=cur==="fr"?"Envoi vers l'IA…":"Sending to AI…";
+  try{
+    const sourceAssetId=await uploadToStorage(selectedVideo.file,"source_video");
+    const refIds=[];
+    for(const im of selectedImages){
+      if(im.file) refIds.push(await uploadToStorage(im.file,"reference_image"));
+    }
+    const {data:{session}}=await window.sb.auth.getSession();
+    const resHttp=await fetch(window.SB_URL+"/functions/v1/generate-video",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":window.SB_KEY,
+        "Authorization":"Bearer "+(session?.access_token||"")
+      },
+      body:JSON.stringify({
+        source_asset_id:sourceAssetId,
+        reference_asset_ids:refIds,
+        resolution:res,
+        duration_choice:dur,
+        trim_start:trimStart,
+        trim_end:trimEnd,
+        mode,
+        prompt:(document.getElementById("promptInput")?.value||"").trim().slice(0,2000),
+        title:selectedVideo.name.replace(/\.[^.]+$/,"").slice(0,120)
+      })
+    });
+    const out=await resHttp.json().catch(()=>({}));
+    await loadCreations();
+    if(resHttp.status===402||out.error==="INSUFFICIENT_CREDITS"){
+      if(out.job_id){
+        labelEl.textContent=cur==="fr"?"Ouverture de SasPay…":"Opening SasPay…";
+        showToast(cur==="fr"?"Redirection vers le paiement sécurisé SasPay…":"Redirecting to secure SasPay checkout…",true);
+        const spRes=await fetch(window.SB_URL+"/functions/v1/saspay-checkout",{
+          method:"POST",
+          headers:{
+            "Content-Type":"application/json",
+            "apikey":window.SB_KEY,
+            "Authorization":"Bearer "+(session?.access_token||"")
+          },
+          body:JSON.stringify({job_id:out.job_id,return_origin:location.origin})
+        });
+        const spOut=await spRes.json().catch(()=>({}));
+        if(spRes.ok&&spOut.checkout_url){
+          location.href=spOut.checkout_url;
+          return;
+        }
+        showToast(spOut.error||(cur==="fr"?"Impossible d'ouvrir le paiement SasPay.":"Could not open SasPay checkout."),false);
+      }else{
+        const missing=Math.max(1,(out.credits_required||updateCost())-credits);
+        showToast(T[cur].savedDraft.replace("{x}",missing),true);
+        document.getElementById("creditModal").classList.add("open");
+      }
+    }else if(resHttp.status===503||out.error==="PROVIDER_NOT_CONFIGURED"){
+      showToast(cur==="fr"?"Ajoute ta clé secrète HF_API_KEY dans Supabase pour lancer la génération IA.":"Add your HF_API_KEY secret in Supabase to start AI generation.",false);
+    }else if(!resHttp.ok){
+      if(typeof out.credits_balance==="number"){credits=out.credits_balance;syncProfileUI()}
+      showToast(out.error||(cur==="fr"?"Impossible de lancer la génération.":"Could not start generation."),false);
+    }else{
+      if(typeof out.credits_balance==="number"){credits=out.credits_balance;syncProfileUI()}
+      showToast(T[cur].genStart,true);
+      schedulePolling();
+    }
+    document.getElementById("creations").scrollIntoView({behavior:"smooth"});
+  }catch{
+    showToast(cur==="fr"?"Erreur lors de l'enregistrement de la vidéo.":"Error saving video.",false);
+  }finally{
+    submitting=false;
+    genBtn.disabled=false;
+    labelEl.textContent=origLabel;
   }
-  credits-=cost;
-  document.getElementById("creditVal").textContent=credits;
-  const id=Date.now();
-  const item={
-    id,
-    title:selectedVideo.name.replace(/\.[^.]+$/,""),
-    src:selectedVideo.url,
-    res,dur:dur+"s",
-    status:"proc",
-    date:T[cur].now
-  };
-  creations.unshift(item);
-  renderCreations();
-  showToast(T[cur].genStart,true);
-  document.getElementById("creations").scrollIntoView({behavior:"smooth"});
-  setTimeout(()=>{
-    const found=creations.find(x=>x.id===id);
-    if(found){found.status="done";renderCreations();showToast(T[cur].genDone,true)}
-  },3200);
 };
+
+/* Chargement de Mes créations depuis Supabase */
+async function loadCreations(){
+  if(!authedUser)return;
+  const {data:jobs,error}=await window.sb
+    .from("generation_jobs")
+    .select("id,title,mode,status,error_message,duration_choice,resolution,created_at,source_asset_id,output_asset_id")
+    .is("deleted_at",null)
+    .order("created_at",{ascending:false});
+  if(error){creations=[];renderCreations();return}
+
+  const assetIds=[...new Set(jobs.map(j=>j.output_asset_id||j.source_asset_id).filter(Boolean))];
+  const assetMap={};
+  if(assetIds.length){
+    const {data:assets}=await window.sb.from("media_assets").select("id,bucket,storage_path").in("id",assetIds);
+    for(const a of (assets||[])){
+      const {data:signed}=await window.sb.storage.from(a.bucket).createSignedUrl(a.storage_path,3600);
+      if(signed&&signed.signedUrl) assetMap[a.id]=signed.signedUrl;
+    }
+  }
+  creations=(jobs||[]).map(j=>{
+    const st=j.status==="succeeded"?"done":(j.status==="failed"?"fail":(j.status==="cancelled"?"canc":"proc"));
+    const d=new Date(j.created_at);
+    return {
+      id:j.id,
+      title:j.title||"Ma création",
+      src:assetMap[j.output_asset_id||j.source_asset_id]||"",
+      res:j.resolution,
+      dur:j.duration_choice+"s",
+      status:st,
+      rawStatus:j.status,
+      errMsg:j.error_message||"",
+      date:d.toLocaleDateString(cur==="fr"?"fr-FR":"en-US",{day:"2-digit",month:"short"})
+    };
+  });
+  renderCreations();
+  schedulePolling();
+}
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
 /* Mes créations */
 function renderCreations(){
@@ -694,27 +1149,62 @@ function renderCreations(){
   const list=creations.filter(c=>filter==="all"||c.status===filter);
   const grid=document.getElementById("crGrid");
   if(!list.length){
-    grid.innerHTML=`<div class="empty" style="grid-column:1/-1">${T[cur].empty}</div>`;
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1">${esc(T[cur].empty)}</div>`;
     return;
   }
-  grid.innerHTML=list.map(c=>`
+  grid.innerHTML=list.map(c=>{
+    const badgeTxt=c.rawStatus==="draft"?T[cur].stDraft:(c.status==="done"?T[cur].stDone:(c.status==="fail"?(cur==="fr"?"Échec":"Failed"):(c.status==="canc"?(cur==="fr"?"Annulée":"Canceled"):T[cur].stProc)));
+    const safeTitle=esc(c.title);
+    const safeSrc=c.src&&/^https?:\/\//.test(c.src)?esc(c.src):"";
+    return `
     <article class="cr-card">
       <div class="cr-media">
-        <video src="${c.src}" muted loop playsinline autoplay preload="metadata"></video>
-        <span class="cr-status ${c.status}">${c.status==="done"?T[cur].stDone:T[cur].stProc}</span>
-        <span class="cr-res">${c.res}</span>
+        ${safeSrc?`<video src="${safeSrc}" muted loop playsinline autoplay preload="metadata"></video>`:""}
+        <span class="cr-status ${esc(c.status)}">${esc(badgeTxt)}</span>
+        <span class="cr-res">${esc(c.res)}</span>
       </div>
       <div class="cr-body">
-        <div class="cr-title" title="${c.title}">${c.title}</div>
-        <div class="cr-meta">${c.dur} • ${c.date}</div>
+        <div class="cr-title" title="${safeTitle}">${safeTitle}</div>
+        <div class="cr-meta">${esc(c.dur)} • ${esc(c.date)}</div>
+        ${(c.status==="fail"||c.status==="canc")&&c.errMsg?`<div class="cr-err">${esc(c.errMsg)}</div>`:""}
         <div class="cr-acts">
-          <a href="${c.src}" download="${c.title}.mp4">${T[cur].dl}</a>
-          <button type="button" class="del" data-del="${c.id}">${T[cur].del}</button>
+          ${c.rawStatus==="processing"||c.rawStatus==="queued"?`<button type="button" class="del" data-cancel="${esc(c.id)}">${cur==="fr"?"Annuler":"Cancel"}</button>`
+            :c.rawStatus==="draft"?`<button type="button" data-pay="${esc(c.id)}" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0">${cur==="fr"?"Payer & générer":"Pay & generate"}</button>`
+            :(safeSrc?`<a href="${safeSrc}" target="_blank" rel="noopener noreferrer" download="${safeTitle}.mp4">${esc(T[cur].dl)}</a>`:"")}
+          <button type="button" class="del" data-del="${esc(c.id)}">${esc(T[cur].del)}</button>
         </div>
       </div>
-    </article>`).join("");
-  grid.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
-    creations=creations.filter(x=>x.id!==Number(b.dataset.del));
+    </article>`;
+  }).join("");
+  grid.querySelectorAll("[data-pay]").forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    try{
+      const {data:{session}}=await window.sb.auth.getSession();
+      const spRes=await fetch(window.SB_URL+"/functions/v1/saspay-checkout",{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "apikey":window.SB_KEY,
+          "Authorization":"Bearer "+(session?.access_token||"")
+        },
+        body:JSON.stringify({job_id:b.dataset.pay,return_origin:location.origin})
+      });
+      const spOut=await spRes.json().catch(()=>({}));
+      if(spRes.ok&&spOut.checkout_url){location.href=spOut.checkout_url;return}
+      showToast(spOut.error||(cur==="fr"?"Impossible d'ouvrir SasPay.":"Could not open SasPay."),false);
+    }finally{b.disabled=false}
+  });
+  grid.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    const {data}=await window.sb.functions.invoke("cancel-video",{body:{job_id:b.dataset.cancel}}).catch(()=>({data:null}));
+    if(data&&typeof data.credits_balance==="number"){credits=data.credits_balance;syncProfileUI();updateCost()}
+    showToast(cur==="fr"?"Génération annulée. Crédits remboursés.":"Generation canceled. Credits refunded.",true);
+    await loadCreations();
+  });
+  grid.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.del;
+    await window.sb.from("generation_jobs").update({deleted_at:new Date().toISOString()}).eq("id",id);
+    creations=creations.filter(x=>x.id!==id);
     renderCreations();
   });
 }
@@ -751,14 +1241,19 @@ const T={
     modeChar:"Change de personnage",
     modeObj:"Change les objets",
     vTitle:"Importer une vidéo de référence",
-    vHint:"Durée de la vidéo : 4 à 30 secondes (MP4, MOV, WebM)",
-    presetsBtn:"Choisir parmi les modèles",
+    vHint:"Durée de la vidéo : 4 à 15 secondes • audio conservé (MP4, MOV, WebM)",
     attach:"Pièces jointes",
     iTitleChar:"Ajoute la photo du personnage à intégrer",
     iHintChar:"Portrait clair ou photo en pied • Jusqu'à 8 images (JPG, PNG, WebP)",
     iTitleObj:"Ajoute tes produits, objets ou vêtements",
     iHintObj:"Photo nette de l'objet ou de la tenue • Jusqu'à 8 images (JPG, PNG, WebP)",
-    optRes:"Qualité",
+    promptLbl:"Prompt",
+    promptSub:"(dis ce que tu veux changer)",
+    promptPhChar:"Ex : Remplace la personne dans la vidéo par le personnage de ma photo en gardant les mêmes mouvements…",
+    promptPhObj:"Ex : Remplace le flacon dans la main par mon parfum en gardant la lumière naturelle…",
+    payCard:"Carte bancaire",
+    optRes:"Qualité vidéo",
+    trimTitle:"Couper / choisir le passage",
     optDur:"Durée",
     costLbl:"Coût estimé",
     generate:"Générer",
@@ -767,16 +1262,16 @@ const T={
     fProc:"En cours",
     fDone:"Terminées",
     stDone:"Terminée",
-    stProc:"En cours…",
+    stProc:"En file…",
+    stDraft:"Brouillon",
     dl:"Télécharger",
     del:"Supprimer",
-    empty:"Aucune création dans cette catégorie.",
+    empty:"Aucune création pour le moment. Importe ta première vidéo ci-dessus !",
     needVid:"Importe d'abord une vidéo de référence.",
     needImg:"Ajoute au moins une image.",
-    noCred:"Il te manque {x} crédit(s) pour cette génération. Recharge ton solde.",
-    recharged:"+ {x} crédit(s) ajouté(s) à ton solde !",
-    genStart:"Génération lancée ! Retrouve ta vidéo dans « Mes créations ».",
-    genDone:"Ta vidéo est prête dans « Mes créations » !",
+    savedDraft:"Vidéo enregistrée dans ta base ! Il te manque {x} crédit(s) pour lancer l'IA.",
+    paySoon:"Pack {name} sélectionné — le paiement Orange Money / MTN MoMo sera activé dès l'ajout de la clé API.",
+    genStart:"Vidéo enregistrée dans Supabase et mise en file d'attente !",
     now:"À l'instant",
     cmTitle:"Recharger mes crédits",
     cmSub:"Choisis un pack prépayé, sans abonnement.",
@@ -801,14 +1296,19 @@ const T={
     modeChar:"Swap character",
     modeObj:"Swap objects",
     vTitle:"Add reference video to extract motion",
-    vHint:"Video duration: 4–30 seconds (MP4, MOV, WebM)",
-    presetsBtn:"Select from presets",
+    vHint:"Video duration: 4–15 seconds • audio preserved (MP4, MOV, WebM)",
     attach:"Attachments",
     iTitleChar:"Add the photo of the character to swap in",
     iHintChar:"Clear portrait or full-body photo • Up to 8 images (JPG, PNG, WebP)",
     iTitleObj:"Add your products, objects or clothes",
     iHintObj:"Clear photo of the object or outfit • Up to 8 images (JPG, PNG, WebP)",
-    optRes:"Quality",
+    promptLbl:"Prompt",
+    promptSub:"(describe what you want to change)",
+    promptPhChar:"e.g. Replace the person in the video with the character from my photo while keeping the exact motion…",
+    promptPhObj:"e.g. Replace the bottle in the hand with my perfume product while keeping natural lighting…",
+    payCard:"Bank card",
+    optRes:"Video quality",
+    trimTitle:"Trim / pick clip segment",
     optDur:"Duration",
     costLbl:"Estimated cost",
     generate:"Generate",
@@ -817,16 +1317,16 @@ const T={
     fProc:"Processing",
     fDone:"Completed",
     stDone:"Ready",
-    stProc:"Processing…",
+    stProc:"Queued…",
+    stDraft:"Draft",
     dl:"Download",
     del:"Delete",
-    empty:"No creations in this category yet.",
+    empty:"No creations yet. Upload your first video above!",
     needVid:"Please upload a reference video first.",
     needImg:"Please add at least one image.",
-    noCred:"You need {x} more credit(s). Top up your balance.",
-    recharged:"+ {x} credit(s) added to your balance!",
-    genStart:"Generation started! Find your video in “My creations”.",
-    genDone:"Your video is ready in “My creations”!",
+    savedDraft:"Video saved to your database! You need {x} more credit(s) to run AI.",
+    paySoon:"{name} pack selected — Orange Money / MTN MoMo checkout activates once payment API is connected.",
+    genStart:"Video saved to Supabase and queued!",
     now:"Just now",
     cmTitle:"Top up credits",
     cmSub:"Choose a prepaid pack, no subscription.",
@@ -839,7 +1339,6 @@ const T={
   }
 };
 
-let cur=localStorage.getItem("lang")==="en"?"en":"fr";
 function setLang(l){
   cur=l;
   document.documentElement.lang=l;
@@ -847,13 +1346,55 @@ function setLang(l){
   document.querySelectorAll("[data-i]").forEach(e=>{if(T[l][e.dataset.i])e.textContent=T[l][e.dataset.i]});
   syncProfileUI();
   updateModeCopy();
+  updateDurationUI();
   updateCost();
   renderCreations();
   document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===l));
   localStorage.setItem("lang",l);
+  if(authedUser) window.sb.from("profiles").update({locale:l}).eq("id",authedUser.id).then(()=>{});
 }
 document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 setLang(cur);
+
+/* Initialisation Supabase : Auth guard + profil + packs + barème + créations */
+(async function init(){
+  const {user,profile}=await window.getAuthedProfile();
+  if(!user){location.href="auth.html";return}
+  authedUser=user;
+  userEmail=user.email||"";
+  if(profile){
+    firstName=profile.first_name||firstName;
+    userPhone=profile.phone||userPhone;
+    if(profile.avatar_url) userAvatar=profile.avatar_url;
+    credits=Number(profile.credits_balance||0);
+    if(profile.locale&&profile.locale!==cur) setLang(profile.locale);
+  }
+  syncProfileUI();
+
+  const [{data:packs},{data:cfg}]=await Promise.all([
+    window.sb.from("credit_packs").select("*").eq("active",true).order("display_order"),
+    window.sb.from("pricing_config").select("*").eq("id",1).maybeSingle()
+  ]);
+  if(cfg){
+    creditRefFcfa=cfg.credit_ref_fcfa||1500;
+    blockSeconds=cfg.block_seconds||5;
+    updateCost();
+  }
+  if(packs&&packs.length){
+    document.querySelector(".packs").innerHTML=packs.map(p=>`
+      <button type="button" class="pack" data-slug="${esc(p.slug)}" data-add="${Number(p.credits)||0}" data-name="${esc(p.name)}">
+        <div class="ptag">${esc(p.name)}</div>
+        <div class="pcred">${Number(p.credits)||0} ${Number(p.credits)>1?"crédits":"crédit"}</div>
+        <div class="pprice">${(Number(p.price_amount)||0).toLocaleString("fr-FR")} FCFA</div>
+      </button>`).join("");
+    bindPackClicks();
+  }
+  await loadCreations();
+  const params=new URLSearchParams(location.search);
+  const retPayId=params.get("payment_id");
+  const retJobId=params.get("job_id")||"";
+  if(retPayId) verifyReturningPayment(retPayId, retJobId);
+})();
 </script>
 </body>
 </html>

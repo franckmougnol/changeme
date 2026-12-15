@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — ChangeMe</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#ffffff;--fg:#14141a;--mut:#646478;--line:#e6e6f0;
+  --acc:#7c5cff;--acc2:#a855f7;--ok:#10b981;--warn:#f59e0b;--err:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;line-height:1.45}
+a{color:inherit;text-decoration:none}
+
+header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 4vw;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;letter-spacing:-.02em}
+.brand img{width:30px;height:30px;border-radius:9px}
+.badge-admin{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:999px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.h-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--fg);font:inherit;font-size:.82rem;font-weight:700;padding:8px 13px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{border-color:var(--acc);color:var(--acc);background:#f6f4ff}
+.btn.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0}
+.btn.pri:hover{opacity:.92;color:#fff}
+.btn.danger:hover{border-color:var(--err);color:var(--err);background:#fef2f2}
+
+main{max-width:1240px;margin:0 auto;padding:24px 4vw 64px;display:flex;flex-direction:column;gap:20px}
+
+/* État chargement / accès refusé */
+.state-box{max-width:460px;margin:70px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px 24px;text-align:center;box-shadow:0 12px 32px rgba(20,20,40,.06);display:flex;flex-direction:column;align-items:center;gap:12px}
+.state-box h2{font-size:1.25rem}
+.state-box p{color:var(--mut);font-size:.9rem}
+
+/* Onglets */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.tabs button{border:1px solid transparent;background:transparent;color:var(--mut);font:inherit;font-size:.88rem;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;transition:.15s}
+.tabs button:hover{color:var(--fg);background:#efeff7}
+.tabs button.on{background:var(--fg);color:#fff}
+.pane{display:none;flex-direction:column;gap:18px}
+.pane.on{display:flex}
+
+/* KPI Grid */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(20,20,40,.04);display:flex;flex-direction:column;gap:4px}
+.kpi .klbl{font-size:.76rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.kpi .kval{font-size:1.6rem;font-weight:800;letter-spacing:-.03em;color:var(--fg)}
+.kpi .ksub{font-size:.78rem;color:var(--mut)}
+.kpi.hi{background:linear-gradient(135deg,#f6f3ff,#ffffff);border-color:#ddd4ff}
+.kpi.hi .kval{color:var(--acc)}
+
+/* Cartes & Tables */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(20,20,40,.04);display:flex;flex-direction:column;gap:14px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card-head h3{font-size:1.05rem;letter-spacing:-.02em}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search{padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.84rem;min-width:220px;outline:none;background:#fafafd}
+.search:focus{border-color:var(--acc);background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#fff;color:var(--mut);font:inherit;font-size:.78rem;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer}
+.chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.83rem;min-width:680px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.73rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:700;background:#fafafd}
+tr:hover td{background:#fcfcff}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.76rem;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.pill.ok{background:#ecfdf5;color:#047857}
+.pill.warn{background:#fffbeb;color:#b45309}
+.pill.err{background:#fef2f2;color:#b91c1c}
+.pill.info{background:#f3f0ff;color:#5b21b6}
+.pill.mut{background:#f1f1f7;color:#525266}
+
+.sm-btn{border:1px solid var(--line);background:#fff;color:var(--fg);font:inherit;font-size:.75rem;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer}
+.sm-btn:hover{border-color:var(--acc);color:var(--acc);background:#f6f4ff}
+
+/* Tarifs & Packs */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.78rem;font-weight:700;color:var(--mut)}
+.field input{padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.88rem;outline:none}
+.field input:focus{border-color:var(--acc)}
+.pack-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fafafd;display:flex;flex-direction:column;gap:10px}
+.pack-card .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:600;cursor:pointer}
+
+/* Toast & Modale crédits */
+.toast{position:fixed;bottom:20px;right:20px;z-index:80;padding:11px 16px;border-radius:12px;font-size:.85rem;font-weight:700;box-shadow:0 12px 30px rgba(20,20,40,.16);display:none}
+.toast.show{display:block}
+.toast.ok{background:#14141a;color:#fff}
+.toast.err{background:#b91c1c;color:#fff}
+
+.modal-bg{display:none;position:fixed;inset:0;z-index:70;background:rgba(20,20,30,.45);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{width:100%;max-width:400px;background:#fff;border-radius:18px;padding:22px;box-shadow:0 24px 60px rgba(20,20,40,.22);display:flex;flex-direction:column;gap:12px}
+.modal h3{font-size:1.1rem}
+.quick-deltas{display:flex;gap:6px;flex-wrap:wrap}
+.quick-deltas button{flex:1;min-width:56px;padding:7px;border-radius:9px;border:1px solid var(--line);background:#fafafd;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.quick-deltas button:hover{border-color:var(--acc);color:var(--acc)}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+
+@media(max-width:640px){
+  header{padding:10px 4vw}
+  .search{min-width:0;width:100%}
+  .kpi .kval{font-size:1.35rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="dashboard.html" class="brand">
+    <img src="logo.svg" alt="ChangeMe">
+    <span>ChangeMe</span>
+    <span class="badge-admin">Admin</span>
+  </a>
+  <div class="h-acts">
+    <span id="adminEmailLbl" class="mono"></span>
+    <a href="dashboard.html" class="btn">← Studio</a>
+    <button type="button" class="btn" id="refreshBtn">↻ Actualiser</button>
+    <button type="button" class="btn danger" id="logoutBtn">Déconnexion</button>
+  </div>
+</header>
+
+<main>
+  <div class="state-box" id="loadingBox">
+    <h2>Chargement du tableau administrateur…</h2>
+    <p>Vérification des droits et récupération des données Supabase.</p>
+  </div>
+
+  <div class="state-box" id="deniedBox" style="display:none">
+    <h2>Accès réservé à l'administrateur</h2>
+    <p>Ce compte n'a pas les droits administrateur sur ChangeMe.</p>
+    <a href="dashboard.html" class="btn pri">Retourner au Studio</a>
+  </div>
+
+  <div id="adminApp" style="display:none;flex-direction:column;gap:20px">
+    <nav class="tabs" id="navTabs" role="tablist">
+      <button type="button" class="on" data-tab="overview">Vue d'ensemble</button>
+      <button type="button" data-tab="users">Utilisateurs (<span id="cntUsers">0</span>)</button>
+      <button type="button" data-tab="payments">Paiements SasPay (<span id="cntPays">0</span>)</button>
+      <button type="button" data-tab="jobs">Vidéos IA (<span id="cntJobs">0</span>)</button>
+      <button type="button" data-tab="pricing">Tarifs & Packs</button>
+    </nav>
+
+    <!-- 1. VUE D'ENSEMBLE -->
+    <section class="pane on" id="tab-overview">
+      <div class="kpis" id="kpiGrid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>Derniers paiements</h3></div>
+          <div class="tbl-wrap"><table id="recentPaysTbl"></table></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Dernières vidéos générées</h3></div>
+          <div class="tbl-wrap"><table id="recentJobsTbl"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. UTILISATEURS -->
+    <section class="pane" id="tab-users">
+      <div class="card">
+        <div class="card-head">
+          <h3>Utilisateurs inscrits</h3>
+          <div class="toolbar">
+            <input type="search" id="userSearch" class="search" placeholder="Rechercher email, prénom, téléphone…">
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>Téléphone / Pays</th>
+                <th>Crédits</th>
+                <th>Statut</th>
+                <th>Inscrit le</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PAIEMENTS SASPAY -->
+    <section class="pane" id="tab-payments">
+      <div class="card">
+        <div class="card-head">
+          <h3>Transactions SasPay</h3>
+          <div class="chips" id="payFilters">
+            <button type="button" class="on" data-pf="all">Tous</button>
+            <button type="button" data-pf="succeeded">Réussis</button>
+            <button type="button" data-pf="pending">En attente</button>
+            <button type="button" data-pf="failed">Échoués / Annulés</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Client</th>
+                <th>Montant</th>
+                <th>Net SasPay</th>
+                <th>Crédits</th>
+                <th>Statut</th>
+                <th>Référence</th>
+              </tr>
+            </thead>
+            <tbody id="paysBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. VIDÉOS IA -->
+    <section class="pane" id="tab-jobs">
+      <div class="card">
+        <div class="card-head">
+          <h3>Générations Higgsfield Genjutsu Light</h3>
+          <div class="chips" id="jobFilters">
+            <button type="button" class="on" data-jf="all">Toutes</button>
+            <button type="button" data-jf="succeeded">Terminées</button>
+            <button type="button" data-jf="processing">En cours</button>
+            <button type="button" data-jf="draft">Brouillons</button>
+            <button type="button" data-jf="failed">Échecs</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Client</th>
+                <th>Vidéo / Prompt</th>
+                <th>Mode & Qualité</th>
+                <th>Coût</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="jobsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TARIFS & PACKS -->
+    <section class="pane" id="tab-pricing">
+      <div class="card">
+        <div class="card-head">
+          <h3>Barème de calcul par vidéo</h3>
+          <button type="button" class="btn pri" id="savePricingBtn">Enregistrer le barème</button>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cfgCreditFcfa">Prix d'1 crédit (FCFA)</label>
+            <input type="number" id="cfgCreditFcfa" min="100" step="50">
+          </div>
+          <div class="field">
+            <label for="cfgM480">Multiplicateur 480p (par tranche de 5s)</label>
+            <input type="number" id="cfgM480" min="1" step="1">
+          </div>
+          <div class="field">
+            <label for="cfgM720">Multiplicateur 720p (par tranche de 5s)</label>
+            <input type="number" id="cfgM720" min="1" step="1">
+          </div>
+          <div class="field">
+            <label for="cfgM1080">Multiplicateur 1080p (par tranche de 5s)</label>
+            <input type="number" id="cfgM1080" min="1" step="1">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Packs de crédits prépayés</h3></div>
+        <div class="grid-2" id="packsGrid"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Modale Ajustement Crédits -->
+<div class="modal-bg" id="credModal">
+  <div class="modal">
+    <h3>Ajuster les crédits</h3>
+    <div id="cmUserLbl" class="mono"></div>
+    <div class="quick-deltas">
+      <button type="button" data-d="1">+1</button>
+      <button type="button" data-d="3">+3</button>
+      <button type="button" data-d="5">+5</button>
+      <button type="button" data-d="10">+10</button>
+      <button type="button" data-d="-1">-1</button>
+    </div>
+    <div class="field">
+      <label for="cmDelta">Nombre de crédits (+ pour ajouter, - pour retirer)</label>
+      <input type="number" id="cmDelta" value="5" step="1">
+    </div>
+    <div class="field">
+      <label for="cmReason">Motif (enregistré dans le journal)</label>
+      <input type="text" id="cmReason" value="Bonus administrateur" maxlength="100">
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="cmCancel">Annuler</button>
+      <button type="button" class="btn pri" id="cmSave">Valider</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="vendor/supabase.min.js"></script>
+<script src="supabase-client.js"></script>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmtNum=n=>Number(n||0).toLocaleString("fr-FR");
+const fmtDate=d=>d?new Date(d).toLocaleString("fr-FR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"—";
+
+let state=null, payFilter="all", jobFilter="all", creditTargetId=null;
+
+function showToast(msg, ok=true){
+  const t=document.getElementById("toast");
+  t.textContent=msg;
+  t.className="toast show "+(ok?"ok":"err");
+  clearTimeout(t._tm);
+  t._tm=setTimeout(()=>t.classList.remove("show"),3600);
+}
+
+async function callAdmin(payload){
+  const {data:{session}}=await window.sb.auth.getSession();
+  if(!session){location.href="auth.html";return null}
+  const r=await fetch(window.SB_URL+"/functions/v1/admin-api",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":window.SB_KEY,
+      "Authorization":"Bearer "+session.access_token
+    },
+    body:JSON.stringify(payload)
+  });
+  const out=await r.json().catch(()=>({}));
+  return {status:r.status, ok:r.ok, data:out};
+}
+
+function statusPill(st){
+  const s=String(st||"").toLowerCase();
+  if(s==="succeeded") return `<span class="pill ok">Réussi</span>`;
+  if(s==="processing"||s==="queued"||s==="pending") return `<span class="pill warn">${s==="pending"?"En attente":"En cours"}</span>`;
+  if(s==="failed") return `<span class="pill err">Échec</span>`;
+  if(s==="cancelled") return `<span class="pill mut">Annulé</span>`;
+  if(s==="draft") return `<span class="pill info">Brouillon</span>`;
+  return `<span class="pill mut">${esc(st)}</span>`;
+}
+
+function renderAll(){
+  if(!state) return;
+  const s=state.stats;
+  document.getElementById("adminEmailLbl").textContent=state.admin?.email||"";
+  document.getElementById("cntUsers").textContent=s.total_users;
+  document.getElementById("cntPays").textContent=state.payments.length;
+  document.getElementById("cntJobs").textContent=state.jobs.length;
+
+  document.getElementById("kpiGrid").innerHTML=`
+    <div class="kpi hi">
+      <span class="klbl">Revenus encaissés</span>
+      <span class="kval">${fmtNum(s.total_revenue_fcfa)} FCFA</span>
+      <span class="ksub">Net SasPay : ${fmtNum(s.net_revenue_fcfa)} FCFA</span>
+    </div>
+    <div class="kpi">
+      <span class="klbl">Paiements réussis</span>
+      <span class="kval">${fmtNum(s.payments_succeeded)}</span>
+      <span class="ksub">${s.payments_pending} en attente • ${s.payments_failed} échoués</span>
+    </div>
+    <div class="kpi">
+      <span class="klbl">Utilisateurs</span>
+      <span class="kval">${fmtNum(s.total_users)}</span>
+      <span class="ksub">${fmtNum(s.onboarded_users)} profils complétés</span>
+    </div>
+    <div class="kpi">
+      <span class="klbl">Vidéos terminées</span>
+      <span class="kval">${fmtNum(s.jobs_succeeded)}</span>
+      <span class="ksub">sur ${fmtNum(s.total_jobs)} tâches totales</span>
+    </div>
+    <div class="kpi">
+      <span class="klbl">Générations actives</span>
+      <span class="kval">${fmtNum(s.jobs_processing)}</span>
+      <span class="ksub">${fmtNum(s.jobs_failed)} échecs</span>
+    </div>
+    <div class="kpi">
+      <span class="klbl">Crédits clients</span>
+      <span class="kval">${fmtNum(s.total_credits_in_circulation)}</span>
+      <span class="ksub">en circulation</span>
+    </div>
+  `;
+
+  // Aperçus récents
+  const rp=state.payments.slice(0,6);
+  document.getElementById("recentPaysTbl").innerHTML=`
+    <thead><tr><th>Client</th><th>Montant</th><th>Statut</th><th>Date</th></tr></thead>
+    <tbody>${rp.length?rp.map(p=>`<tr><td>${esc(p.user_name||p.user_email||"—")}</td><td><strong>${fmtNum(p.amount)} ${esc(p.currency)}</strong></td><td>${statusPill(p.status)}</td><td class="mono">${esc(fmtDate(p.created_at))}</td></tr>`).join(""):'<tr><td colspan="4" class="mono">Aucun paiement</td></tr>'}</tbody>`;
+
+  const rj=state.jobs.slice(0,6);
+  document.getElementById("recentJobsTbl").innerHTML=`
+    <thead><tr><th>Client</th><th>Mode</th><th>Statut</th><th>Date</th></tr></thead>
+    <tbody>${rj.length?rj.map(j=>`<tr><td>${esc(j.user_name||j.user_email||"—")}</td><td>${j.mode==="objects"?"Objets":"Personnage"} (${esc(j.resolution)})</td><td>${statusPill(j.status)}</td><td class="mono">${esc(fmtDate(j.created_at))}</td></tr>`).join(""):'<tr><td colspan="4" class="mono">Aucune génération</td></tr>'}</tbody>`;
+
+  renderUsers();
+  renderPayments();
+  renderJobs();
+  renderPricing();
+}
+
+function renderUsers(){
+  const q=(document.getElementById("userSearch").value||"").trim().toLowerCase();
+  const list=state.users.filter(u=>!q||`${u.email||""} ${u.first_name||""} ${u.phone||""} ${u.country_iso||""}`.toLowerCase().includes(q));
+  document.getElementById("usersBody").innerHTML=list.length?list.map(u=>`
+    <tr>
+      <td><strong>${esc(u.first_name||"Sans prénom")}</strong><div class="mono">${esc(u.email)}</div></td>
+      <td>${esc(u.phone||"—")} <span class="mono">${esc(u.country_iso||"")}</span></td>
+      <td><strong>${fmtNum(u.credits_balance)}</strong></td>
+      <td>${u.is_admin?'<span class="pill info">Admin</span>':(u.onboarding_completed?'<span class="pill ok">Actif</span>':'<span class="pill mut">Nouveau</span>')}</td>
+      <td class="mono">${esc(fmtDate(u.created_at))}</td>
+      <td>
+        <button type="button" class="sm-btn" data-cred="${esc(u.id)}" data-label="${esc(u.email||u.first_name)}">± Crédits</button>
+      </td>
+    </tr>`).join(""):'<tr><td colspan="6" class="mono">Aucun utilisateur trouvé</td></tr>';
+
+  document.querySelectorAll("[data-cred]").forEach(b=>b.onclick=()=>{
+    creditTargetId=b.dataset.cred;
+    document.getElementById("cmUserLbl").textContent=b.dataset.label;
+    document.getElementById("cmDelta").value="5";
+    document.getElementById("credModal").classList.add("open");
+  });
+}
+
+function renderPayments(){
+  const list=state.payments.filter(p=>{
+    if(payFilter==="all") return true;
+    if(payFilter==="failed") return p.status==="failed"||p.status==="cancelled";
+    return p.status===payFilter;
+  });
+  document.getElementById("paysBody").innerHTML=list.length?list.map(p=>`
+    <tr>
+      <td class="mono">${esc(fmtDate(p.created_at))}</td>
+      <td><strong>${esc(p.user_name||"—")}</strong><div class="mono">${esc(p.user_email)}</div></td>
+      <td><strong>${fmtNum(p.amount)} ${esc(p.currency)}</strong></td>
+      <td class="mono">${p.net_amount!=null?fmtNum(p.net_amount)+" "+esc(p.currency):"—"}</td>
+      <td>+${fmtNum(p.credits_to_grant)}</td>
+      <td>${statusPill(p.status)}</td>
+      <td class="mono">${esc(p.provider_transaction_id||p.provider_reference||"—")}</td>
+    </tr>`).join(""):'<tr><td colspan="7" class="mono">Aucune transaction</td></tr>';
+}
+
+function renderJobs(){
+  const list=state.jobs.filter(j=>{
+    if(jobFilter==="all") return true;
+    if(jobFilter==="processing") return j.status==="processing"||j.status==="queued";
+    return j.status===jobFilter;
+  });
+  document.getElementById("jobsBody").innerHTML=list.length?list.map(j=>`
+    <tr>
+      <td class="mono">${esc(fmtDate(j.created_at))}</td>
+      <td><strong>${esc(j.user_name||"—")}</strong><div class="mono">${esc(j.user_email)}</div></td>
+      <td>
+        <strong>${esc(j.title||"Ma création")}</strong>
+        ${j.prompt?`<div class="mono" style="max-width:260px;white-space:normal">${esc(j.prompt.slice(0,120))}</div>`:""}
+        ${j.error_message?`<div style="color:#b91c1c;font-size:.74rem">${esc(j.error_message)}</div>`:""}
+      </td>
+      <td>${j.mode==="objects"?"Objets":"Personnage"} • <strong>${esc(j.resolution)}</strong> • ${esc(j.duration_choice)}s</td>
+      <td>${fmtNum(j.credits_quote)} cr.</td>
+      <td>${statusPill(j.status)}</td>
+    </tr>`).join(""):'<tr><td colspan="6" class="mono">Aucune génération</td></tr>';
+}
+
+function renderPricing(){
+  const c=state.pricing_config||{};
+  document.getElementById("cfgCreditFcfa").value=c.credit_ref_fcfa??1500;
+  document.getElementById("cfgM480").value=c.mult_480p??1;
+  document.getElementById("cfgM720").value=c.mult_720p??3;
+  document.getElementById("cfgM1080").value=c.mult_1080p??7;
+
+  document.getElementById("packsGrid").innerHTML=(state.packs||[]).map(p=>`
+    <div class="pack-card" data-pack-id="${esc(p.id)}">
+      <div class="field"><label>Nom du pack</label><input type="text" class="pk-name" value="${esc(p.name)}"></div>
+      <div class="row2">
+        <div class="field"><label>Crédits</label><input type="number" class="pk-cred" min="1" value="${Number(p.credits||1)}"></div>
+        <div class="field"><label>Prix (FCFA)</label><input type="number" class="pk-price" min="100" step="100" value="${Number(p.price_amount||1500)}"></div>
+      </div>
+      <label class="chk"><input type="checkbox" class="pk-active" ${p.active?"checked":""}> Pack actif dans le Studio</label>
+      <button type="button" class="btn pri pk-save">Enregistrer ce pack</button>
+    </div>`).join("");
+
+  document.querySelectorAll(".pk-save").forEach(btn=>btn.onclick=async()=>{
+    const card=btn.closest(".pack-card");
+    btn.disabled=true;
+    const res=await callAdmin({
+      action:"update_pack",
+      pack_id:card.dataset.packId,
+      name:card.querySelector(".pk-name").value,
+      credits:Number(card.querySelector(".pk-cred").value),
+      price_amount:Number(card.querySelector(".pk-price").value),
+      active:card.querySelector(".pk-active").checked
+    });
+    btn.disabled=false;
+    if(res&&res.ok){showToast("Pack mis à jour !");loadOverview()}
+    else showToast(res?.data?.error||"Erreur mise à jour pack.",false);
+  });
+}
+
+async function loadOverview(){
+  const res=await callAdmin({action:"overview"});
+  if(!res) return;
+  document.getElementById("loadingBox").style.display="none";
+  if(res.status===403){
+    document.getElementById("deniedBox").style.display="flex";
+    return;
+  }
+  if(!res.ok){
+    showToast(res.data?.error||"Erreur de chargement.",false);
+    return;
+  }
+  state=res.data;
+  document.getElementById("adminApp").style.display="flex";
+  renderAll();
+}
+
+// Interactions onglets & filtres
+document.querySelectorAll("#navTabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#navTabs button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.remove("on"));
+  b.classList.add("on");
+  document.getElementById("tab-"+b.dataset.tab).classList.add("on");
+});
+document.getElementById("userSearch").oninput=renderUsers;
+document.querySelectorAll("#payFilters button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#payFilters button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");payFilter=b.dataset.pf;renderPayments();
+});
+document.querySelectorAll("#jobFilters button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#jobFilters button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");jobFilter=b.dataset.jf;renderJobs();
+});
+
+// Modale Crédits
+document.querySelectorAll(".quick-deltas button").forEach(b=>b.onclick=()=>{
+  document.getElementById("cmDelta").value=b.dataset.d;
+});
+document.getElementById("cmCancel").onclick=()=>document.getElementById("credModal").classList.remove("open");
+document.getElementById("credModal").onclick=e=>{if(e.target.id==="credModal")e.target.classList.remove("open")};
+document.getElementById("cmSave").onclick=async()=>{
+  if(!creditTargetId) return;
+  const delta=Number(document.getElementById("cmDelta").value);
+  const reason=document.getElementById("cmReason").value;
+  const btn=document.getElementById("cmSave");
+  btn.disabled=true;
+  const res=await callAdmin({action:"adjust_credits",target_user_id:creditTargetId,delta,reason});
+  btn.disabled=false;
+  if(res&&res.ok){
+    document.getElementById("credModal").classList.remove("open");
+    showToast("Crédits mis à jour (nouveau solde : "+res.data.credits_balance+").");
+    loadOverview();
+  }else{
+    showToast(res?.data?.error||"Erreur lors de l'ajustement.",false);
+  }
+};
+
+// Sauvegarde barème
+document.getElementById("savePricingBtn").onclick=async()=>{
+  const btn=document.getElementById("savePricingBtn");
+  btn.disabled=true;
+  const res=await callAdmin({
+    action:"update_pricing",
+    credit_ref_fcfa:Number(document.getElementById("cfgCreditFcfa").value),
+    mult_480p:Number(document.getElementById("cfgM480").value),
+    mult_720p:Number(document.getElementById("cfgM720").value),
+    mult_1080p:Number(document.getElementById("cfgM1080").value)
+  });
+  btn.disabled=false;
+  if(res&&res.ok){showToast("Barème enregistré dans Supabase !");loadOverview()}
+  else showToast(res?.data?.error||"Erreur barème.",false);
+};
+
+document.getElementById("refreshBtn").onclick=()=>{showToast("Actualisation…");loadOverview()};
+document.getElementById("logoutBtn").onclick=async()=>{await window.sb.auth.signOut();location.href="auth.html"};
+
+loadOverview();
+</script>
+</body>
+</html>

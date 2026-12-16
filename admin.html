@@ -593,7 +593,7 @@ document.getElementById("savePricingBtn").onclick=async()=>{
 };
 
 document.getElementById("refreshBtn").onclick=()=>{showToast("Actualisation…");loadOverview()};
-document.getElementById("logoutBtn").onclick=async()=>{await window.sb.auth.signOut();location.href="auth.html"};
+document.getElementById("logoutBtn").onclick=async()=>{await window.signOutClean();location.href="auth.html?logout=1"};
 
 loadOverview();
 </script>

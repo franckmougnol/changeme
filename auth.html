@@ -190,21 +190,23 @@ const eSubmit=eForm.querySelector('button[type="submit"]');
 let routing=false;
 async function routeAfterLogin(knownUser){
   if(routing)return;
+  const isManualLogout=new URLSearchParams(location.search).get('logout')==='1';
   let user=knownUser||null, profile=null;
   if(!user){
-    const res=await window.getAuthedProfile();
+    const res=await window.getAuthedProfile(!isManualLogout);
     user=res.user; profile=res.profile;
   }else{
+    try{if(user.email)localStorage.setItem('cm_remember_email',user.email)}catch{}
     const {data}=await window.sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
     profile=data;
   }
-  if(!user)return;
+  if(!user||routing)return;
   routing=true;
   show(cur==='fr'?'Connexion réussie, redirection…':'Signed in, redirecting…',true);
   if(profile&&profile.first_name) localStorage.setItem('user_firstName',profile.first_name);
   if(profile&&profile.phone) localStorage.setItem('user_phone',profile.phone);
   if(profile&&profile.avatar_url) localStorage.setItem('user_avatar',profile.avatar_url);
-  location.href=(profile&&profile.onboarding_completed)?'dashboard.html':'welcome.html';
+  location.replace((profile&&profile.onboarding_completed)?'dashboard.html':'welcome.html');
 }
 
 // Affiche une éventuelle erreur renvoyée dans l'URL par Google/Supabase OAuth

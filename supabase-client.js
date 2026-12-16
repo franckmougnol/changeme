@@ -14,13 +14,14 @@ window.sb = window.supabase.createClient(window.SB_URL, window.SB_KEY, {
 });
 
 window.instantEmailSignIn = async function (email) {
+  const cleanEmail = String(email || "").trim().toLowerCase();
   const res = await fetch(window.SB_URL + "/functions/v1/instant-auth", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "apikey": window.SB_KEY
     },
-    body: JSON.stringify({ email })
+    body: JSON.stringify({ email: cleanEmail })
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.hashed_token) {
@@ -31,17 +32,65 @@ window.instantEmailSignIn = async function (email) {
     type: "magiclink"
   });
   if (error) throw error;
+  try {
+    if (authData?.user?.email) localStorage.setItem("cm_remember_email", authData.user.email);
+  } catch {}
   return { user: authData.user, isNew: Boolean(data.is_new) };
 };
 
-window.getAuthedProfile = async function () {
-  const { data: { user }, error } = await window.sb.auth.getUser();
-  if (error || !user) return { user: null, profile: null };
-  const { data: profile } = await window.sb
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
+window.signOutClean = async function () {
+  try {
+    localStorage.removeItem("cm_remember_email");
+  } catch {}
+  await window.sb.auth.signOut().catch(() => {});
+};
+
+window.getAuthedProfile = async function (allowAutoRestore = true) {
+  let user = null;
+
+  // 1. Read persisted session first (instant + triggers auto-refresh if needed)
+  try {
+    const { data: { session } } = await window.sb.auth.getSession();
+    if (session && session.user) {
+      user = session.user;
+    }
+  } catch {}
+
+  // 2. Fallback to live getUser()
+  if (!user) {
+    try {
+      const { data: { user: liveUser } } = await window.sb.auth.getUser();
+      if (liveUser) user = liveUser;
+    } catch {}
+  }
+
+  // 3. Silent device auto-recognition if session expired but browser remembers this user
+  if (!user && allowAutoRestore) {
+    try {
+      const remembered = (localStorage.getItem("cm_remember_email") || "").trim();
+      if (remembered && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(remembered)) {
+        const restored = await window.instantEmailSignIn(remembered);
+        if (restored && restored.user) user = restored.user;
+      }
+    } catch {}
+  }
+
+  if (!user) return { user: null, profile: null };
+
+  try {
+    if (user.email) localStorage.setItem("cm_remember_email", user.email);
+  } catch {}
+
+  let profile = null;
+  try {
+    const { data } = await window.sb
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle();
+    profile = data || null;
+  } catch {}
+
   return { user, profile };
 };
 

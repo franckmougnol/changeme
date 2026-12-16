@@ -614,12 +614,12 @@ document.getElementById("menuCreations").onclick=()=>{
   document.getElementById("creations").scrollIntoView({behavior:"smooth"});
 };
 document.getElementById("menuLogout").onclick=async()=>{
-  await window.sb.auth.signOut().catch(()=>{});
+  await window.signOutClean();
   localStorage.removeItem("user_firstName");
   localStorage.removeItem("user_phone");
   localStorage.removeItem("user_email");
   localStorage.removeItem("user_avatar");
-  location.href="auth.html";
+  location.href="auth.html?logout=1";
 };
 
 /* Modale Profil (sauvegarde Supabase + Storage avatars) */

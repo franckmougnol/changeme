@@ -261,6 +261,10 @@ tr:hover td{background:#fcfcff}
             <input type="number" id="cfgCreditFcfa" min="100" step="50">
           </div>
           <div class="field">
+            <label for="cfgFixedFee">Frais fixes par paiement (FCFA)</label>
+            <input type="number" id="cfgFixedFee" min="0" step="10">
+          </div>
+          <div class="field">
             <label for="cfgM480">Multiplicateur 480p (par tranche de 5s)</label>
             <input type="number" id="cfgM480" min="1" step="1">
           </div>
@@ -480,10 +484,11 @@ function renderJobs(){
 
 function renderPricing(){
   const c=state.pricing_config||{};
-  document.getElementById("cfgCreditFcfa").value=c.credit_ref_fcfa??1500;
+  document.getElementById("cfgCreditFcfa").value=c.credit_ref_fcfa??500;
+  document.getElementById("cfgFixedFee").value=c.fixed_fee_fcfa??230;
   document.getElementById("cfgM480").value=c.mult_480p??1;
-  document.getElementById("cfgM720").value=c.mult_720p??3;
-  document.getElementById("cfgM1080").value=c.mult_1080p??7;
+  document.getElementById("cfgM720").value=c.mult_720p??2;
+  document.getElementById("cfgM1080").value=c.mult_1080p??4;
 
   document.getElementById("packsGrid").innerHTML=(state.packs||[]).map(p=>`
     <div class="pack-card" data-pack-id="${esc(p.id)}">
@@ -577,6 +582,7 @@ document.getElementById("savePricingBtn").onclick=async()=>{
   const res=await callAdmin({
     action:"update_pricing",
     credit_ref_fcfa:Number(document.getElementById("cfgCreditFcfa").value),
+    fixed_fee_fcfa:Number(document.getElementById("cfgFixedFee").value),
     mult_480p:Number(document.getElementById("cfgM480").value),
     mult_720p:Number(document.getElementById("cfgM720").value),
     mult_1080p:Number(document.getElementById("cfgM1080").value)

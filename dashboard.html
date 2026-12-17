@@ -1134,10 +1134,11 @@ async function loadCreations(){
   if(error){creations=[];renderCreations();return}
 
   const assetIds=[...new Set(jobs.map(j=>j.output_asset_id||j.source_asset_id).filter(Boolean))];
-  const assetMap={};
+  const assetMap={}, assetObjMap={};
   if(assetIds.length){
     const {data:assets}=await window.sb.from("media_assets").select("id,bucket,storage_path").in("id",assetIds);
     for(const a of (assets||[])){
+      assetObjMap[a.id]={bucket:a.bucket,storage_path:a.storage_path};
       const {data:signed}=await window.sb.storage.from(a.bucket).createSignedUrl(a.storage_path,3600);
       if(signed&&signed.signedUrl) assetMap[a.id]=signed.signedUrl;
     }
@@ -1149,6 +1150,7 @@ async function loadCreations(){
       id:j.id,
       title:j.title||"Ma création",
       src:assetMap[j.output_asset_id||j.source_asset_id]||"",
+      outAsset:j.output_asset_id?(assetObjMap[j.output_asset_id]||null):null,
       res:j.resolution,
       dur:j.duration_choice+"s",
       status:st,
@@ -1189,13 +1191,39 @@ function renderCreations(){
         ${(c.status==="fail"||c.status==="canc")&&c.errMsg?`<div class="cr-err">${esc(c.errMsg)}</div>`:""}
         <div class="cr-acts">
           ${c.rawStatus==="processing"||c.rawStatus==="queued"?`<button type="button" class="del" data-cancel="${esc(c.id)}">${cur==="fr"?"Annuler":"Cancel"}</button>`
-            :c.rawStatus==="draft"?`<button type="button" data-pay="${esc(c.id)}" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0">${cur==="fr"?"Payer & générer":"Pay & generate"}</button>`
-            :(safeSrc?`<a href="${safeSrc}" target="_blank" rel="noopener noreferrer" download="${safeTitle}.mp4">${esc(T[cur].dl)}</a>`:"")}
+            :c.rawStatus==="draft"?`<button type="button" data-pay="${esc(c.id)}" style="background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0">${cur==="fr"?"Payer & générer":"Pay & generate"}</button>`
+            :(c.rawStatus==="succeeded"&&c.outAsset?`<button type="button" data-dl="${esc(c.id)}" style="background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0">${esc(T[cur].dl)}</button>`:"")}
           <button type="button" class="del" data-del="${esc(c.id)}">${esc(T[cur].del)}</button>
         </div>
       </div>
     </article>`;
   }).join("");
+  grid.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{
+    const item=creations.find(x=>x.id===b.dataset.dl);
+    if(!item||!item.outAsset)return;
+    b.disabled=true;
+    const orig=b.textContent;
+    b.textContent=cur==="fr"?"Préparation…":"Preparing…";
+    try{
+      const fname=("ChangeMe-"+(item.title||"video").replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,40))+".mp4";
+      const {data:dl,error:dlErr}=await window.sb.storage
+        .from(item.outAsset.bucket)
+        .createSignedUrl(item.outAsset.storage_path,300,{download:fname});
+      if(dlErr||!dl?.signedUrl) throw new Error("DL_ERR");
+      const a=document.createElement("a");
+      a.href=dl.signedUrl;
+      a.download=fname;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(cur==="fr"?"Téléchargement de ta vidéo lancé !":"Video download started!",true);
+    }catch{
+      showToast(cur==="fr"?"Impossible de télécharger la vidéo. Réessaie.":"Could not download video. Please retry.",false);
+    }finally{
+      b.disabled=false;
+      b.textContent=orig;
+    }
+  });
   grid.querySelectorAll("[data-pay]").forEach(b=>b.onclick=async()=>{
     b.disabled=true;
     try{

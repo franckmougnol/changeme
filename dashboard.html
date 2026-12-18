@@ -247,7 +247,10 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
 .cmp-half{position:relative;overflow:hidden;background:#0e0e14}
 .cmp-half+.cmp-half{border-left:1.5px solid rgba(255,255,255,.35)}
 .cmp-half video{width:100%;height:100%;object-fit:cover;display:block}
-.cmp-lbl{position:absolute;left:12px;bottom:10px;color:#ffffff;font-weight:700;font-size:clamp(.82rem,2.6vw,1.08rem);letter-spacing:-.01em;text-shadow:0 2px 10px rgba(0,0,0,.78);pointer-events:none;user-select:none}
+.cmp-lbl{position:absolute;left:12px;bottom:10px;color:#ffffff;font-weight:700;font-size:clamp(.82rem,2.6vw,1.08rem);letter-spacing:-.01em;text-shadow:0 2px 10px rgba(0,0,0,.78);pointer-events:none;user-select:none;display:inline-flex;align-items:center;gap:6px}
+.cmp-lbl img{width:20px;height:20px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.cmp-loading{position:absolute;inset:0;z-index:5;background:rgba(14,14,20,.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;color:#fff;font-size:.86rem;font-weight:700;text-align:center;padding:16px}
+.cmp-loading.show{display:flex}
 .cmp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .cmp-fmt{display:inline-flex;gap:4px;background:var(--soft);padding:3px;border-radius:10px;border:1px solid var(--line)}
 .cmp-fmt button{border:0;background:transparent;color:var(--mut);font:inherit;font-size:.76rem;font-weight:700;padding:5px 10px;border-radius:7px;cursor:pointer}
@@ -573,13 +576,14 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
     <p class="msub" data-i="cmpSub">Colle ta vidéo d'origine et ta vidéo ChangeMe côte à côte pour partager sur TikTok, Reels ou WhatsApp.</p>
 
     <div class="cmp-stage" id="cmpStage">
+      <div class="cmp-loading" id="cmpLoading">Chargement des 2 vidéos…</div>
       <div class="cmp-half">
-        <video id="cmpOrigVid" crossorigin="anonymous" muted loop playsinline preload="auto"></video>
+        <video id="cmpOrigVid" crossorigin="anonymous" muted loop playsinline webkit-playsinline preload="auto"></video>
         <span class="cmp-lbl">Original</span>
       </div>
       <div class="cmp-half">
-        <video id="cmpOutVid" crossorigin="anonymous" muted loop playsinline preload="auto"></video>
-        <span class="cmp-lbl">ChangeMe</span>
+        <video id="cmpOutVid" crossorigin="anonymous" muted loop playsinline webkit-playsinline preload="auto"></video>
+        <span class="cmp-lbl"><img src="logo.svg" alt="" id="cmpLogoImg"><span>ChangeMe</span></span>
       </div>
     </div>
 
@@ -1385,43 +1389,101 @@ document.getElementById("crFilters").querySelectorAll("button").forEach(b=>b.onc
 /* Studio Avant / Après : collage côte à côte Original | ChangeMe */
 const cmpModal=document.getElementById("compareModal");
 const cmpStage=document.getElementById("cmpStage");
+const cmpLoading=document.getElementById("cmpLoading");
 const cmpOrigVid=document.getElementById("cmpOrigVid");
 const cmpOutVid=document.getElementById("cmpOutVid");
+const cmpLogoImg=document.getElementById("cmpLogoImg");
 const cmpExportBtn=document.getElementById("cmpExportBtn");
 const cmpProg=document.getElementById("cmpProg");
 const cmpProgBar=document.getElementById("cmpProgBar");
 let cmpItem=null, cmpRatio="1:1", cmpRecording=false, cmpCachedFile=null;
+let cmpBlobUrls=[], cmpLoadToken=0;
 
-function syncComparePlay(){
-  cmpOrigVid.currentTime=0;
-  cmpOutVid.currentTime=0;
-  cmpOrigVid.play().catch(()=>{});
-  cmpOutVid.play().catch(()=>{});
+function revokeCmpBlobs(){
+  cmpBlobUrls.forEach(u=>{try{URL.revokeObjectURL(u)}catch{}});
+  cmpBlobUrls=[];
+}
+function waitVideoReady(v){
+  return new Promise(resolve=>{
+    if(v.readyState>=2){resolve();return}
+    const done=()=>{v.removeEventListener("loadeddata",done);v.removeEventListener("canplay",done);v.removeEventListener("error",done);resolve()};
+    v.addEventListener("loadeddata",done,{once:true});
+    v.addEventListener("canplay",done,{once:true});
+    v.addEventListener("error",done,{once:true});
+    setTimeout(done,8000);
+  });
+}
+async function syncComparePlay(){
+  cmpOrigVid.muted=true;
+  cmpOutVid.muted=true;
+  cmpOrigVid.pause();
+  cmpOutVid.pause();
+  try{cmpOrigVid.currentTime=0}catch{}
+  try{cmpOutVid.currentTime=0}catch{}
+  await Promise.all([cmpOrigVid.play().catch(()=>{}),cmpOutVid.play().catch(()=>{})]);
 }
 function closeCompareModal(){
   if(cmpRecording)return;
+  cmpLoadToken++;
   cmpModal.classList.remove("open");
+  cmpLoading.classList.remove("show");
   cmpOrigVid.pause();cmpOutVid.pause();
   cmpOrigVid.removeAttribute("src");cmpOutVid.removeAttribute("src");
+  cmpOrigVid.load();cmpOutVid.load();
+  revokeCmpBlobs();
   cmpCachedFile=null;
   cmpProg.classList.remove("show");
   cmpProgBar.style.width="0%";
 }
-function openCompareModal(item){
+async function openCompareModal(item){
+  const myToken=++cmpLoadToken;
   cmpItem=item;
   cmpCachedFile=null;
+  revokeCmpBlobs();
   cmpProg.classList.remove("show");
   cmpProgBar.style.width="0%";
-  cmpExportBtn.textContent=T[cur].cmpExport;
-  cmpExportBtn.disabled=false;
-  cmpOrigVid.src=item.origSrc;
-  cmpOutVid.src=item.outSrc;
+  cmpExportBtn.textContent=cur==="fr"?"Chargement des vidéos…":"Loading videos…";
+  cmpExportBtn.disabled=true;
+  cmpLoading.textContent=cur==="fr"?"Chargement des 2 vidéos…":"Loading both videos…";
+  cmpLoading.classList.add("show");
   cmpModal.classList.add("open");
-  let ready=0;
-  const onReady=()=>{ready++;if(ready>=2)syncComparePlay()};
-  cmpOrigVid.onloadeddata=onReady;
-  cmpOutVid.onloadeddata=onReady;
-  syncComparePlay();
+
+  try{
+    // Pre-fetch both videos into local blob: URLs so BOTH play simultaneously in lockstep on iOS/Android/Desktop
+    const [rOrig,rOut]=await Promise.all([fetch(item.origSrc),fetch(item.outSrc)]);
+    if(!rOrig.ok||!rOut.ok) throw new Error("FETCH_CMP_ERR");
+    const [bOrig,bOut]=await Promise.all([rOrig.blob(),rOut.blob()]);
+    if(myToken!==cmpLoadToken)return;
+
+    const uOrig=URL.createObjectURL(bOrig);
+    const uOut=URL.createObjectURL(bOut);
+    cmpBlobUrls=[uOrig,uOut];
+
+    cmpOrigVid.muted=true;cmpOutVid.muted=true;
+    cmpOrigVid.loop=true;cmpOutVid.loop=true;
+    cmpOrigVid.src=uOrig;
+    cmpOutVid.src=uOut;
+    cmpOrigVid.load();
+    cmpOutVid.load();
+
+    await Promise.all([waitVideoReady(cmpOrigVid),waitVideoReady(cmpOutVid)]);
+    if(myToken!==cmpLoadToken)return;
+
+    cmpLoading.classList.remove("show");
+    cmpExportBtn.textContent=T[cur].cmpExport;
+    cmpExportBtn.disabled=false;
+    await syncComparePlay();
+  }catch{
+    if(myToken!==cmpLoadToken)return;
+    cmpLoading.classList.remove("show");
+    // Fallback to direct signed URLs if blob fetch fails
+    cmpOrigVid.muted=true;cmpOutVid.muted=true;
+    cmpOrigVid.src=item.origSrc;
+    cmpOutVid.src=item.outSrc;
+    cmpExportBtn.textContent=T[cur].cmpExport;
+    cmpExportBtn.disabled=false;
+    syncComparePlay();
+  }
 }
 document.getElementById("cmpCloseBtn").onclick=closeCompareModal;
 cmpModal.onclick=e=>{if(e.target===cmpModal)closeCompareModal()};
@@ -1437,7 +1499,8 @@ document.getElementById("cmpFmt").querySelectorAll("button").forEach(b=>b.onclic
 });
 
 function drawCoverHalf(ctx, video, dx, dy, dw, dh){
-  const vw=video.videoWidth||720, vh=video.videoHeight||1280;
+  if(!video||video.readyState<2||!video.videoWidth||!video.videoHeight)return;
+  const vw=video.videoWidth, vh=video.videoHeight;
   const vr=vw/vh, dr=dw/dh;
   let sx=0, sy=0, sw=vw, sh=vh;
   if(vr>dr){sw=vh*dr;sx=(vw-sw)/2}
@@ -1486,23 +1549,18 @@ cmpExportBtn.onclick=async()=>{
     const ext=mime.includes("mp4")?"mp4":"webm";
     const fname=("ChangeMe-Avant-Apres-"+(cmpItem.title||"video").replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,30))+"."+ext;
 
-    // Prepare videos from start (non-looping during capture)
+    // Keep BOTH videos muted during recording so iOS Safari / Android Chrome NEVER block play() on either video!
     cmpOrigVid.pause();cmpOutVid.pause();
+    cmpOrigVid.muted=true;cmpOutVid.muted=true;
     cmpOrigVid.loop=false;cmpOutVid.loop=false;
     cmpOrigVid.currentTime=0;cmpOutVid.currentTime=0;
-    await new Promise(r=>setTimeout(r,200));
+    await Promise.all([waitVideoReady(cmpOrigVid),waitVideoReady(cmpOutVid)]);
+    await new Promise(r=>setTimeout(r,150));
 
-    const durSec=Math.min(16,Math.max(3,Math.min(cmpOrigVid.duration||15,cmpOutVid.duration||15)));
+    const d1=Number.isFinite(cmpOrigVid.duration)&&cmpOrigVid.duration>0?cmpOrigVid.duration:10;
+    const d2=Number.isFinite(cmpOutVid.duration)&&cmpOutVid.duration>0?cmpOutVid.duration:10;
+    const durSec=Math.min(16,Math.max(3,Math.min(d1,d2)));
     const stream=canvas.captureStream(30);
-
-    // Attach audio from generated video if browser supports captureStream on video element
-    let audioCtx=null;
-    try{
-      const vStream=cmpOutVid.captureStream?cmpOutVid.captureStream():(cmpOutVid.mozCaptureStream?cmpOutVid.mozCaptureStream():null);
-      if(vStream&&vStream.getAudioTracks().length){
-        stream.addTrack(vStream.getAudioTracks()[0]);
-      }
-    }catch{}
 
     const chunks=[];
     const rec=new MediaRecorder(stream, mime?{mimeType:mime,videoBitsPerSecond:4500000}:{videoBitsPerSecond:4500000});
@@ -1510,42 +1568,55 @@ cmpExportBtn.onclick=async()=>{
 
     const donePromise=new Promise(resolve=>{rec.onstop=resolve});
     rec.start(250);
-    cmpOutVid.muted=false;
-    cmpOutVid.volume=1;
     await Promise.all([cmpOrigVid.play().catch(()=>{}),cmpOutVid.play().catch(()=>{})]);
 
     const fontPx=Math.round(W*0.042);
     const padX=Math.round(W*0.028);
     const padY=Math.round(H*0.032);
+    const logoSz=Math.round(fontPx*0.95);
 
     const drawFrame=()=>{
       if(!cmpRecording)return;
+      // Keep both videos tightly in sync
+      if(cmpOrigVid.paused&&!cmpOrigVid.ended) cmpOrigVid.play().catch(()=>{});
+      if(cmpOutVid.paused&&!cmpOutVid.ended) cmpOutVid.play().catch(()=>{});
+      if(Math.abs(cmpOrigVid.currentTime-cmpOutVid.currentTime)>0.22&&!cmpOrigVid.ended&&!cmpOutVid.ended){
+        cmpOrigVid.currentTime=cmpOutVid.currentTime;
+      }
+
       ctx.fillStyle="#0e0e14";
       ctx.fillRect(0,0,W,H);
       drawCoverHalf(ctx, cmpOrigVid, 0, 0, halfW, H);
       drawCoverHalf(ctx, cmpOutVid, halfW, 0, halfW, H);
 
       // Subtle vertical divider
-      ctx.fillStyle="rgba(255,255,255,0.35)";
+      ctx.fillStyle="rgba(255,255,255,0.38)";
       ctx.fillRect(halfW-1, 0, 2, H);
 
-      // Bottom-left labels: "Original" & "ChangeMe"
+      // Bottom-left labels: "Original" & "[Logo] ChangeMe"
       ctx.save();
       ctx.font=`700 ${fontPx}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
       ctx.fillStyle="#ffffff";
-      ctx.shadowColor="rgba(0,0,0,0.75)";
+      ctx.shadowColor="rgba(0,0,0,0.8)";
       ctx.shadowBlur=12;
       ctx.shadowOffsetY=2;
       ctx.fillText("Original", padX, H-padY);
-      ctx.fillText("ChangeMe", halfW+padX, H-padY);
+
+      let textX=halfW+padX;
+      if(cmpLogoImg&&cmpLogoImg.complete&&cmpLogoImg.naturalWidth>0){
+        ctx.drawImage(cmpLogoImg, textX, H-padY-logoSz+Math.round(fontPx*0.16), logoSz, logoSz);
+        textX+=logoSz+Math.round(W*0.012);
+      }
+      ctx.fillText("ChangeMe", textX, H-padY);
       ctx.restore();
 
-      const t=Math.max(cmpOutVid.currentTime, cmpOrigVid.currentTime);
-      const pct=Math.min(99,Math.round((t/durSec)*100));
+      const t=Math.min(cmpOutVid.currentTime||0, cmpOrigVid.currentTime||0);
+      const maxT=Math.max(cmpOutVid.currentTime||0, cmpOrigVid.currentTime||0);
+      const pct=Math.min(99,Math.round((maxT/durSec)*100));
       cmpProgBar.style.width=pct+"%";
       cmpExportBtn.textContent=(cur==="fr"?"Création du montage… ":"Rendering split-screen… ")+pct+"%";
 
-      if(cmpOutVid.ended||cmpOrigVid.ended||t>=durSec-0.05){
+      if(cmpOutVid.ended||cmpOrigVid.ended||maxT>=durSec-0.06){
         if(rec.state==="recording")rec.stop();
         return;
       }
@@ -1553,13 +1624,12 @@ cmpExportBtn.onclick=async()=>{
     };
     requestAnimationFrame(drawFrame);
 
-    // Safety timeout in case ended event is delayed
-    const guard=setTimeout(()=>{if(rec.state==="recording")rec.stop()},(durSec+3)*1000);
+    const guard=setTimeout(()=>{if(rec.state==="recording")rec.stop()},(durSec+4)*1000);
     await donePromise;
     clearTimeout(guard);
 
     cmpOrigVid.loop=true;cmpOutVid.loop=true;
-    cmpOutVid.muted=true;
+    cmpOrigVid.muted=true;cmpOutVid.muted=true;
     syncComparePlay();
 
     const outBlob=new Blob(chunks,{type:mime||"video/webm"});

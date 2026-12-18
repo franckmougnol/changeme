@@ -485,10 +485,10 @@ function renderJobs(){
 function renderPricing(){
   const c=state.pricing_config||{};
   document.getElementById("cfgCreditFcfa").value=c.credit_ref_fcfa??500;
-  document.getElementById("cfgFixedFee").value=c.fixed_fee_fcfa??230;
+  document.getElementById("cfgFixedFee").value=c.fixed_fee_fcfa??0;
   document.getElementById("cfgM480").value=c.mult_480p??1;
-  document.getElementById("cfgM720").value=c.mult_720p??2;
-  document.getElementById("cfgM1080").value=c.mult_1080p??4;
+  document.getElementById("cfgM720").value=c.mult_720p??3;
+  document.getElementById("cfgM1080").value=c.mult_1080p??6;
 
   document.getElementById("packsGrid").innerHTML=(state.packs||[]).map(p=>`
     <div class="pack-card" data-pack-id="${esc(p.id)}">

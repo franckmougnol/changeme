@@ -206,8 +206,8 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
 .cr-body{padding:11px 12px;display:flex;flex-direction:column;gap:8px}
 .cr-title{font-size:.86rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cr-meta{font-size:.76rem;color:var(--mut)}
-.cr-acts{display:flex;gap:6px}
-.cr-acts a,.cr-acts button{flex:1;border:1px solid var(--line);background:var(--soft);color:var(--fg);font:inherit;font-size:.76rem;font-weight:600;padding:6px 8px;border-radius:9px;cursor:pointer;text-align:center;transition:.15s}
+.cr-acts{display:flex;flex-wrap:wrap;gap:6px}
+.cr-acts a,.cr-acts button{flex:1;min-width:74px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font:inherit;font-size:.76rem;font-weight:600;padding:6px 8px;border-radius:9px;cursor:pointer;text-align:center;transition:.15s}
 .cr-acts a:hover,.cr-acts button:hover{border-color:var(--acc);color:var(--acc);background:#f4f1ff}
 .cr-acts button.del:hover{border-color:#ef4444;color:#ef4444;background:#fef2f2}
 .empty{text-align:center;padding:36px 20px;border:1.5px dashed var(--line);border-radius:18px;color:var(--mut);font-size:.9rem}
@@ -239,6 +239,24 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
 .prof-field input:focus{border-color:var(--acc)}
 .save-btn{width:100%;padding:11px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .save-btn:hover{background:#6a49f0}
+
+/* Studio Avant / Après (Partage viral ChangeMe) */
+.cmp-modal{max-width:520px;padding:20px}
+.cmp-stage{position:relative;width:100%;aspect-ratio:1/1;background:#0e0e14;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:12px;box-shadow:0 12px 30px rgba(20,20,40,.18)}
+.cmp-stage.r916{aspect-ratio:9/16;max-height:54vh;margin-inline:auto;width:auto}
+.cmp-half{position:relative;overflow:hidden;background:#0e0e14}
+.cmp-half+.cmp-half{border-left:1.5px solid rgba(255,255,255,.35)}
+.cmp-half video{width:100%;height:100%;object-fit:cover;display:block}
+.cmp-lbl{position:absolute;left:12px;bottom:10px;color:#ffffff;font-weight:700;font-size:clamp(.82rem,2.6vw,1.08rem);letter-spacing:-.01em;text-shadow:0 2px 10px rgba(0,0,0,.78);pointer-events:none;user-select:none}
+.cmp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cmp-fmt{display:inline-flex;gap:4px;background:var(--soft);padding:3px;border-radius:10px;border:1px solid var(--line)}
+.cmp-fmt button{border:0;background:transparent;color:var(--mut);font:inherit;font-size:.76rem;font-weight:700;padding:5px 10px;border-radius:7px;cursor:pointer}
+.cmp-fmt button.on{background:#fff;color:var(--fg);box-shadow:0 2px 6px rgba(20,20,40,.08)}
+.cmp-prog{display:none;height:7px;background:#ececf5;border-radius:999px;overflow:hidden;margin-bottom:10px}
+.cmp-prog.show{display:block}
+.cmp-prog>div{height:100%;width:0%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .12s linear}
+.cr-btn-cmp{flex:1 0 100%!important;background:#f3f0ff!important;color:#5b21b6!important;border-color:#d8ccff!important}
+.cr-btn-cmp:hover{background:#e9e3ff!important}
 
 @media(max-width:640px){
   header{padding:10px 4vw;gap:8px}
@@ -412,9 +430,9 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
       <div class="opt-row">
         <label data-i="optRes">Qualité vidéo</label>
         <div class="chips" id="resChips">
-          <button type="button" data-res="480p" data-m="1">480p Éco</button>
-          <button type="button" class="on" data-res="720p" data-m="2">720p HD</button>
-          <button type="button" data-res="1080p" data-m="4">1080p Full HD</button>
+          <button type="button" data-res="480p" data-m="1">480p (avec logo)</button>
+          <button type="button" class="on" data-res="720p" data-m="3">720p HD (sans logo)</button>
+          <button type="button" data-res="1080p" data-m="6">1080p Pro (sans logo)</button>
         </div>
       </div>
 
@@ -424,7 +442,7 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
           <div class="cost-sub" id="durSummary"></div>
         </div>
         <div class="cost-right">
-          <strong id="costVal">1 230 FCFA (2 crédits)</strong>
+          <strong id="costVal">1 500 FCFA (3 crédits)</strong>
           <span class="cost-sub" id="costSub"></span>
         </div>
       </div>
@@ -495,10 +513,10 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
     <h3 id="cmTitle" data-i="cmTitle">Recharger mes crédits</h3>
     <p class="msub" data-i="cmSub">Choisis un pack prépayé, sans abonnement.</p>
     <div class="packs">
-      <button type="button" class="pack" data-slug="essai" data-add="1"><div class="ptag">Essai</div><div class="pcred">1 crédit</div><div class="pprice">730 FCFA</div></button>
-      <button type="button" class="pack" data-slug="populaire" data-add="5"><div class="ptag">Populaire</div><div class="pcred">5 crédits</div><div class="pprice">2 730 FCFA</div></button>
-      <button type="button" class="pack" data-slug="createur" data-add="10"><div class="ptag">Créateur</div><div class="pcred">10 crédits</div><div class="pprice">4 730 FCFA</div></button>
-      <button type="button" class="pack" data-slug="passionne" data-add="20"><div class="ptag">Pack Max</div><div class="pcred">20 crédits</div><div class="pprice">8 230 FCFA</div></button>
+      <button type="button" class="pack" data-slug="essai" data-add="1"><div class="ptag">Essai</div><div class="pcred">1 crédit</div><div class="pprice">500 FCFA</div></button>
+      <button type="button" class="pack" data-slug="populaire" data-add="5"><div class="ptag">Populaire</div><div class="pcred">5 crédits</div><div class="pprice">2 500 FCFA</div></button>
+      <button type="button" class="pack" data-slug="createur" data-add="10"><div class="ptag">Créateur</div><div class="pcred">10 crédits</div><div class="pprice">4 500 FCFA</div></button>
+      <button type="button" class="pack" data-slug="passionne" data-add="20"><div class="ptag">Pack Max</div><div class="pcred">20 crédits</div><div class="pprice">8 000 FCFA</div></button>
     </div>
     <p class="pay-note" data-i="payNote">Paiement sécurisé via Orange Money & MTN Mobile Money</p>
     <div class="pay-logos" aria-label="Orange Money et MTN Mobile Money">
@@ -547,6 +565,37 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:28px 5vw 64px;displ
   </div>
 </div>
 
+<!-- Modale Avant / Après (Original | ChangeMe) -->
+<div class="modal-bg" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="cmpTitle">
+  <div class="modal cmp-modal">
+    <button type="button" class="modal-x" id="cmpCloseBtn" aria-label="Fermer">×</button>
+    <h3 id="cmpTitle" data-i="cmpTitle">Montage Avant / Après</h3>
+    <p class="msub" data-i="cmpSub">Colle ta vidéo d'origine et ta vidéo ChangeMe côte à côte pour partager sur TikTok, Reels ou WhatsApp.</p>
+
+    <div class="cmp-stage" id="cmpStage">
+      <div class="cmp-half">
+        <video id="cmpOrigVid" crossorigin="anonymous" muted loop playsinline preload="auto"></video>
+        <span class="cmp-lbl">Original</span>
+      </div>
+      <div class="cmp-half">
+        <video id="cmpOutVid" crossorigin="anonymous" muted loop playsinline preload="auto"></video>
+        <span class="cmp-lbl">ChangeMe</span>
+      </div>
+    </div>
+
+    <div class="cmp-bar">
+      <div class="cmp-fmt" id="cmpFmt">
+        <button type="button" class="on" data-ratio="1:1">Carré 1:1</button>
+        <button type="button" data-ratio="9:16">Vertical 9:16</button>
+      </div>
+      <button type="button" class="pill-btn" id="cmpSyncBtn" style="font-size:.76rem;padding:6px 10px">↻ Rejouer ensemble</button>
+    </div>
+
+    <div class="cmp-prog" id="cmpProg"><div id="cmpProgBar"></div></div>
+    <button type="button" class="save-btn" id="cmpExportBtn" data-i="cmpExport">🎬 Télécharger la vidéo Avant / Après</button>
+  </div>
+</div>
+
 <script src="vendor/supabase.min.js"></script>
 <script src="supabase-client.js"></script>
 <script>
@@ -558,9 +607,10 @@ let userPhone=(localStorage.getItem("user_phone")||"").trim();
 let userEmail=(localStorage.getItem("user_email")||"").trim();
 let userAvatar=localStorage.getItem("user_avatar")||"avatars/2.jpg";
 
-let credits=0, creditRefFcfa=500, fixedFeeFcfa=230, blockSeconds=5;
-let multMap={"480p":1,"720p":2,"1080p":4};
-let res="720p", mult=2, dur=5, mode="character";
+let credits=0, creditRefFcfa=500, fixedFeeFcfa=0, blockSeconds=5;
+const CREDIT_GRID={"480p":{1:1,2:2,3:3},"720p":{1:3,2:5,3:7},"1080p":{1:6,2:10,3:14}};
+let multMap={"480p":1,"720p":3,"1080p":6};
+let res="720p", mult=3, dur=5, mode="character";
 let selectedVideo=null; // {url, name, file}
 let selectedImages=[];  // [{url, name, file}]
 let filter="all";
@@ -958,9 +1008,8 @@ cfgBtn.onclick=()=>{
   cfgBtn.setAttribute("aria-expanded",String(!hidden));
 };
 function updateCost(){
-  const blocks=Math.max(1,Math.ceil(dur/blockSeconds));
-  const m=multMap[res]||mult;
-  const c=(res==="1080p"&&blocks===3&&m===4)?11:(blocks*m);
+  const blocks=Math.min(3,Math.max(1,Math.ceil(dur/blockSeconds)));
+  const c=(CREDIT_GRID[res]&&CREDIT_GRID[res][blocks])||(blocks*(multMap[res]||mult));
   const totalFcfa=(c*creditRefFcfa+fixedFeeFcfa).toLocaleString("fr-FR");
   document.getElementById("costVal").textContent=cur==="fr"?`${totalFcfa} FCFA (${c} crédit${c>1?"s":""})`:`${totalFcfa} FCFA (${c} credit${c>1?"s":""})`;
   const subEl=document.getElementById("costSub");
@@ -1133,7 +1182,7 @@ async function loadCreations(){
     .order("created_at",{ascending:false});
   if(error){creations=[];renderCreations();return}
 
-  const assetIds=[...new Set(jobs.map(j=>j.output_asset_id||j.source_asset_id).filter(Boolean))];
+  const assetIds=[...new Set(jobs.flatMap(j=>[j.output_asset_id,j.source_asset_id]).filter(Boolean))];
   const assetMap={}, assetObjMap={};
   if(assetIds.length){
     const {data:assets}=await window.sb.from("media_assets").select("id,bucket,storage_path").in("id",assetIds);
@@ -1150,6 +1199,8 @@ async function loadCreations(){
       id:j.id,
       title:j.title||"Ma création",
       src:assetMap[j.output_asset_id||j.source_asset_id]||"",
+      origSrc:j.source_asset_id?(assetMap[j.source_asset_id]||""):"",
+      outSrc:j.output_asset_id?(assetMap[j.output_asset_id]||""):"",
       outAsset:j.output_asset_id?(assetObjMap[j.output_asset_id]||null):null,
       res:j.resolution,
       dur:j.duration_choice+"s",
@@ -1192,7 +1243,7 @@ function renderCreations(){
         <div class="cr-acts">
           ${c.rawStatus==="processing"||c.rawStatus==="queued"?`<button type="button" class="del" data-cancel="${esc(c.id)}">${cur==="fr"?"Annuler":"Cancel"}</button>`
             :c.rawStatus==="draft"?`<button type="button" data-pay="${esc(c.id)}" style="background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0">${cur==="fr"?"Payer & générer":"Pay & generate"}</button>`
-            :(c.rawStatus==="succeeded"&&c.outAsset?`<button type="button" data-dl="${esc(c.id)}" style="background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0">${esc(T[cur].dl)}</button>`:"")}
+            :(c.rawStatus==="succeeded"&&c.outAsset?`<button type="button" data-dl="${esc(c.id)}" style="background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0">${esc(T[cur].dl)}</button>${c.origSrc&&c.outSrc?`<button type="button" class="cr-btn-cmp" data-cmp="${esc(c.id)}">⚡ ${cur==="fr"?"Avant / Après":"Before / After"}</button>`:""}`:"")}
           <button type="button" class="del" data-del="${esc(c.id)}">${esc(T[cur].del)}</button>
         </div>
       </div>
@@ -1314,6 +1365,10 @@ function renderCreations(){
     showToast(cur==="fr"?"Génération annulée. Crédits remboursés.":"Generation canceled. Credits refunded.",true);
     await loadCreations();
   });
+  grid.querySelectorAll("[data-cmp]").forEach(b=>b.onclick=()=>{
+    const item=creations.find(x=>x.id===b.dataset.cmp);
+    if(item) openCompareModal(item);
+  });
   grid.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
     const id=b.dataset.del;
     await window.sb.from("generation_jobs").update({deleted_at:new Date().toISOString()}).eq("id",id);
@@ -1326,6 +1381,222 @@ document.getElementById("crFilters").querySelectorAll("button").forEach(b=>b.onc
   document.querySelectorAll("#crFilters button").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");filter=b.dataset.f;renderCreations();
 });
+
+/* Studio Avant / Après : collage côte à côte Original | ChangeMe */
+const cmpModal=document.getElementById("compareModal");
+const cmpStage=document.getElementById("cmpStage");
+const cmpOrigVid=document.getElementById("cmpOrigVid");
+const cmpOutVid=document.getElementById("cmpOutVid");
+const cmpExportBtn=document.getElementById("cmpExportBtn");
+const cmpProg=document.getElementById("cmpProg");
+const cmpProgBar=document.getElementById("cmpProgBar");
+let cmpItem=null, cmpRatio="1:1", cmpRecording=false, cmpCachedFile=null;
+
+function syncComparePlay(){
+  cmpOrigVid.currentTime=0;
+  cmpOutVid.currentTime=0;
+  cmpOrigVid.play().catch(()=>{});
+  cmpOutVid.play().catch(()=>{});
+}
+function closeCompareModal(){
+  if(cmpRecording)return;
+  cmpModal.classList.remove("open");
+  cmpOrigVid.pause();cmpOutVid.pause();
+  cmpOrigVid.removeAttribute("src");cmpOutVid.removeAttribute("src");
+  cmpCachedFile=null;
+  cmpProg.classList.remove("show");
+  cmpProgBar.style.width="0%";
+}
+function openCompareModal(item){
+  cmpItem=item;
+  cmpCachedFile=null;
+  cmpProg.classList.remove("show");
+  cmpProgBar.style.width="0%";
+  cmpExportBtn.textContent=T[cur].cmpExport;
+  cmpExportBtn.disabled=false;
+  cmpOrigVid.src=item.origSrc;
+  cmpOutVid.src=item.outSrc;
+  cmpModal.classList.add("open");
+  let ready=0;
+  const onReady=()=>{ready++;if(ready>=2)syncComparePlay()};
+  cmpOrigVid.onloadeddata=onReady;
+  cmpOutVid.onloadeddata=onReady;
+  syncComparePlay();
+}
+document.getElementById("cmpCloseBtn").onclick=closeCompareModal;
+cmpModal.onclick=e=>{if(e.target===cmpModal)closeCompareModal()};
+document.getElementById("cmpSyncBtn").onclick=syncComparePlay;
+document.getElementById("cmpFmt").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  if(cmpRecording)return;
+  document.querySelectorAll("#cmpFmt button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  cmpRatio=b.dataset.ratio;
+  cmpStage.classList.toggle("r916",cmpRatio==="9:16");
+  cmpCachedFile=null;
+  cmpExportBtn.textContent=T[cur].cmpExport;
+});
+
+function drawCoverHalf(ctx, video, dx, dy, dw, dh){
+  const vw=video.videoWidth||720, vh=video.videoHeight||1280;
+  const vr=vw/vh, dr=dw/dh;
+  let sx=0, sy=0, sw=vw, sh=vh;
+  if(vr>dr){sw=vh*dr;sx=(vw-sw)/2}
+  else{sh=vw/dr;sy=(vh-sh)/2}
+  ctx.drawImage(video, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
+cmpExportBtn.onclick=async()=>{
+  if(!cmpItem||cmpRecording)return;
+  const isMobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+  // Instant 2nd-tap share/save on iOS if already rendered
+  if(cmpCachedFile){
+    const f=cmpCachedFile;
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f],title:"ChangeMe Avant / Après"});showToast(cur==="fr"?"Vidéo Avant / Après enregistrée !":"Before / After video saved!",true);return}
+      catch(e){if(e&&e.name==="AbortError")return}
+    }
+    const u=URL.createObjectURL(new Blob([f],{type:"application/octet-stream"}));
+    const a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),15000);
+    return;
+  }
+
+  if(typeof MediaRecorder==="undefined"||!HTMLCanvasElement.prototype.captureStream){
+    showToast(cur==="fr"?"Ton navigateur ne supporte pas l'export vidéo direct. Utilise Chrome ou Safari récent.":"Your browser does not support direct video export.",false);
+    return;
+  }
+
+  cmpRecording=true;
+  cmpExportBtn.disabled=true;
+  cmpProg.classList.add("show");
+  cmpProgBar.style.width="4%";
+  cmpExportBtn.textContent=cur==="fr"?"Création du montage… 0%":"Rendering split-screen… 0%";
+
+  try{
+    const W=cmpRatio==="9:16"?720:1080;
+    const H=cmpRatio==="9:16"?1280:1080;
+    const halfW=W/2;
+    const canvas=document.createElement("canvas");
+    canvas.width=W;canvas.height=H;
+    const ctx=canvas.getContext("2d");
+
+    const mimeList=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+    const mime=mimeList.find(m=>MediaRecorder.isTypeSupported(m))||"";
+    const ext=mime.includes("mp4")?"mp4":"webm";
+    const fname=("ChangeMe-Avant-Apres-"+(cmpItem.title||"video").replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,30))+"."+ext;
+
+    // Prepare videos from start (non-looping during capture)
+    cmpOrigVid.pause();cmpOutVid.pause();
+    cmpOrigVid.loop=false;cmpOutVid.loop=false;
+    cmpOrigVid.currentTime=0;cmpOutVid.currentTime=0;
+    await new Promise(r=>setTimeout(r,200));
+
+    const durSec=Math.min(16,Math.max(3,Math.min(cmpOrigVid.duration||15,cmpOutVid.duration||15)));
+    const stream=canvas.captureStream(30);
+
+    // Attach audio from generated video if browser supports captureStream on video element
+    let audioCtx=null;
+    try{
+      const vStream=cmpOutVid.captureStream?cmpOutVid.captureStream():(cmpOutVid.mozCaptureStream?cmpOutVid.mozCaptureStream():null);
+      if(vStream&&vStream.getAudioTracks().length){
+        stream.addTrack(vStream.getAudioTracks()[0]);
+      }
+    }catch{}
+
+    const chunks=[];
+    const rec=new MediaRecorder(stream, mime?{mimeType:mime,videoBitsPerSecond:4500000}:{videoBitsPerSecond:4500000});
+    rec.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};
+
+    const donePromise=new Promise(resolve=>{rec.onstop=resolve});
+    rec.start(250);
+    cmpOutVid.muted=false;
+    cmpOutVid.volume=1;
+    await Promise.all([cmpOrigVid.play().catch(()=>{}),cmpOutVid.play().catch(()=>{})]);
+
+    const fontPx=Math.round(W*0.042);
+    const padX=Math.round(W*0.028);
+    const padY=Math.round(H*0.032);
+
+    const drawFrame=()=>{
+      if(!cmpRecording)return;
+      ctx.fillStyle="#0e0e14";
+      ctx.fillRect(0,0,W,H);
+      drawCoverHalf(ctx, cmpOrigVid, 0, 0, halfW, H);
+      drawCoverHalf(ctx, cmpOutVid, halfW, 0, halfW, H);
+
+      // Subtle vertical divider
+      ctx.fillStyle="rgba(255,255,255,0.35)";
+      ctx.fillRect(halfW-1, 0, 2, H);
+
+      // Bottom-left labels: "Original" & "ChangeMe"
+      ctx.save();
+      ctx.font=`700 ${fontPx}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+      ctx.fillStyle="#ffffff";
+      ctx.shadowColor="rgba(0,0,0,0.75)";
+      ctx.shadowBlur=12;
+      ctx.shadowOffsetY=2;
+      ctx.fillText("Original", padX, H-padY);
+      ctx.fillText("ChangeMe", halfW+padX, H-padY);
+      ctx.restore();
+
+      const t=Math.max(cmpOutVid.currentTime, cmpOrigVid.currentTime);
+      const pct=Math.min(99,Math.round((t/durSec)*100));
+      cmpProgBar.style.width=pct+"%";
+      cmpExportBtn.textContent=(cur==="fr"?"Création du montage… ":"Rendering split-screen… ")+pct+"%";
+
+      if(cmpOutVid.ended||cmpOrigVid.ended||t>=durSec-0.05){
+        if(rec.state==="recording")rec.stop();
+        return;
+      }
+      requestAnimationFrame(drawFrame);
+    };
+    requestAnimationFrame(drawFrame);
+
+    // Safety timeout in case ended event is delayed
+    const guard=setTimeout(()=>{if(rec.state==="recording")rec.stop()},(durSec+3)*1000);
+    await donePromise;
+    clearTimeout(guard);
+
+    cmpOrigVid.loop=true;cmpOutVid.loop=true;
+    cmpOutVid.muted=true;
+    syncComparePlay();
+
+    const outBlob=new Blob(chunks,{type:mime||"video/webm"});
+    const fileObj=new File([outBlob],fname,{type:outBlob.type});
+    cmpCachedFile=fileObj;
+    cmpProgBar.style.width="100%";
+
+    if(isMobile&&navigator.canShare&&navigator.canShare({files:[fileObj]})){
+      try{
+        await navigator.share({files:[fileObj],title:"ChangeMe Avant / Après"});
+        cmpExportBtn.textContent=T[cur].cmpExport;
+        showToast(cur==="fr"?"Vidéo Avant / Après prête !":"Before / After video ready!",true);
+        return;
+      }catch(e){
+        if(e&&e.name==="AbortError"){cmpExportBtn.textContent=T[cur].cmpExport;return}
+        cmpExportBtn.textContent=cur==="fr"?"📲 Enregistrer la vidéo Avant / Après":"📲 Save Before / After video";
+        showToast(cur==="fr"?"Montage prêt ! Appuie sur « 📲 Enregistrer » pour le sauver dans ta galerie.":"Ready! Tap Save to store in your gallery.",true);
+        return;
+      }
+    }
+
+    const dlUrl=URL.createObjectURL(new Blob([outBlob],{type:"application/octet-stream"}));
+    const a=document.createElement("a");a.href=dlUrl;a.download=fname;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(dlUrl),15000);
+    cmpExportBtn.textContent=T[cur].cmpExport;
+    showToast(cur==="fr"?"Vidéo Avant / Après téléchargée !":"Before / After video downloaded!",true);
+  }catch(err){
+    console.error("compare export error:",err);
+    cmpOrigVid.loop=true;cmpOutVid.loop=true;cmpOutVid.muted=true;
+    cmpExportBtn.textContent=T[cur].cmpExport;
+    showToast(cur==="fr"?"Impossible d'exporter le montage sur ce navigateur.":"Could not export comparison video.",false);
+  }finally{
+    cmpRecording=false;
+    cmpExportBtn.disabled=false;
+  }
+};
 
 const tabStudio=document.getElementById("tabStudio");
 const tabCreations=document.getElementById("tabCreations");
@@ -1395,7 +1666,10 @@ const T={
     changePhoto:"Changer la photo",
     pfName:"Prénom",
     pfPhone:"Téléphone",
-    save:"Enregistrer"
+    save:"Enregistrer",
+    cmpTitle:"Montage Avant / Après",
+    cmpSub:"Colle ta vidéo d'origine et ta vidéo ChangeMe côte à côte pour partager sur TikTok, Reels ou WhatsApp.",
+    cmpExport:"🎬 Télécharger la vidéo Avant / Après"
   },
   en:{
     pageTitle:"Dashboard — ChangeMe",
@@ -1452,7 +1726,10 @@ const T={
     changePhoto:"Change photo",
     pfName:"First name",
     pfPhone:"Phone",
-    save:"Save"
+    save:"Save",
+    cmpTitle:"Before / After Split-Screen",
+    cmpSub:"Combine your original video and your ChangeMe result side by side to share on TikTok, Reels, or WhatsApp.",
+    cmpExport:"🎬 Download Before / After Video"
   }
 };
 
@@ -1495,12 +1772,12 @@ setLang(cur);
   ]);
   if(cfg){
     creditRefFcfa=cfg.credit_ref_fcfa??500;
-    fixedFeeFcfa=cfg.fixed_fee_fcfa??230;
+    fixedFeeFcfa=cfg.fixed_fee_fcfa??0;
     blockSeconds=cfg.block_seconds??5;
     multMap={
       "480p":cfg.mult_480p??1,
-      "720p":cfg.mult_720p??2,
-      "1080p":cfg.mult_1080p??4
+      "720p":cfg.mult_720p??3,
+      "1080p":cfg.mult_1080p??6
     };
     mult=multMap[res]||mult;
     updateCost();
